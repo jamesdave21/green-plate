@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Green Plate — Segar, Sehat, dan Lezat</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand" aria-label="Green Plate Beranda">
+        <img src="assets/logo.png" alt="Logo Green Plate" class="brand-logo" width="46" height="45" />
+        <div class="brand-text">
+          <span class="brand-name">GREEN PLATE</span>
+          <span class="brand-tagline">segar, sehat, dan lezat</span>
+        </div>
+      </a>
+
+      <div class="topbar-controls">
+        <div class="date-nav" role="group" aria-label="Navigasi tanggal">
+          <button type="button" class="icon-btn" id="prevDayBtn" title="Hari sebelumnya" aria-label="Hari sebelumnya">
+            &#8592;
+          </button>
+          <input type="date" id="datePicker" class="date-input" aria-label="Pilih tanggal" />
+          <button type="button" class="icon-btn" id="nextDayBtn" title="Hari berikutnya" aria-label="Hari berikutnya">
+            &#8594;
+          </button>
+        </div>
+        <button type="button" class="btn btn-outline" id="openTargetsBtn">Atur Target</button>
+        <button type="button" class="btn btn-outline" id="openPortionGuideBtn">Panduan Porsi</button>
+        <button type="button" class="btn btn-outline" id="accountNavBtn">Masuk / Daftar</button>
+        <button type="button" class="btn btn-primary" id="quickAddBtn">+ Catat Makan</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Primary View Switcher -->
+    <nav class="view-tabs" aria-label="Menu utama aplikasi">
+      <button type="button" class="view-tab active" data-view="tracker">
+        <span>📊</span> Catatan Harian
+      </button>
+      <button type="button" class="view-tab" data-view="recipes">
+        <span>🥗</span> Resep Masak Sendiri
+      </button>
+      <button type="button" class="view-tab" data-view="places">
+        <span>📍</span> Rekomendasi Makan &amp; Tempat
+      </button>
+    </nav>
+
+    <div id="trackerView" class="view-panel">
+    <!-- Hero Section with Forest Moodboard -->
+    <section class="hero-card" aria-label="Ringkasan harian">
+      <div class="hero-media">
+        <img src="assets/forest-hero.jpg" alt="Suasana hutan hijau segar yang alami" class="hero-img" />
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="hero-body">
+        <div class="hero-badge-row">
+          <span class="pill-badge">Pelacak Gizi Harian</span>
+          <span class="date-label" id="heroDateLabel">Hari Ini</span>
+        </div>
+        <h1 class="hero-title">Jaga Piringmu Tetap Hijau &amp; Seimbang</h1>
+        <p class="hero-subtitle" id="heroInsightText">
+          Pantau asupan kalori, karbohidrat, protein, lemak, dan serat dari setiap waktu makan dengan mudah.
+        </p>
+
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="heroAddMealBtn">
+            + Tambah Makanan Sekarang
+          </button>
+          <button type="button" class="btn btn-accent btn-lg" id="suggestMenuBtn" title="Dapatkan saran menu sesuai sisa kalori &amp; anggaran">
+            🍽️ Hari Ini Makan Apa?
+          </button>
+          <button type="button" class="btn btn-glass" id="resetSampleBtn" title="Kembalikan contoh data hari ini">
+            Muat Contoh Menu
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-brand-mark" aria-hidden="true">
+        <img src="assets/logo-cream.png" alt="" class="hero-logo-img" />
+      </div>
+    </section>
+
+    <!-- Nutrition Summary Dashboard -->
+    <section class="dashboard-grid" aria-label="Ringkasan nutrisi harian">
+      <!-- Calorie Gauge Card -->
+      <article class="card calorie-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kalori Harian</h2>
+            <p class="card-sub">Asupan vs target harianmu</p>
+          </div>
+          <span class="status-chip" id="calorieStatusChip">On Track</span>
+        </div>
+
+        <div class="gauge-wrap">
+          <svg class="calorie-ring" viewBox="0 0 180 180" width="176" height="176" aria-hidden="true">
+            <circle class="ring-track" cx="90" cy="90" r="74" />
+            <circle class="ring-progress" id="calorieRingProgress" cx="90" cy="90" r="74" />
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-value" id="totalCaloriesValue">0</span>
+            <span class="gauge-unit">dari <strong id="targetCaloriesLabel">2000</strong> kkal</span>
+          </div>
+        </div>
+
+        <div class="calorie-footer-stats">
+          <div class="mini-stat">
+            <span class="mini-stat-label">Sisa Target</span>
+            <span class="mini-stat-val" id="remainingCaloriesValue">2000 kkal</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Total Menu</span>
+            <span class="mini-stat-val" id="totalItemsValue">0 item</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Sisa Anggaran</span>
+            <span class="mini-stat-val" id="budgetRemainingValue">Rp0</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Macros & Fiber Breakdown -->
+      <article class="card macros-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Keseimbangan Nutrisi</h2>
+            <p class="card-sub">Makronutrien &amp; asupan serat harian</p>
+          </div>
+          <span class="macro-percent" id="macroCompletenessLabel">0% terpenuhi</span>
+        </div>
+
+        <div class="macro-list">
+          <div class="macro-item">
+            <div class="macro-top">
+              <span class="macro-name"><i class="dot dot-carbs"></i> Karbohidrat</span>
+              <span class="macro-numbers"><strong id="carbsCurrent">0</strong> / <span id="carbsTarget">250</span> g</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill fill-carbs" id="carbsBar"></div>
+            </div>
+          </div>
+
+          <div class="macro-item">
+            <div class="macro-top">
+              <span class="macro-name"><i class="dot dot-protein"></i> Protein</span>
+              <span class="macro-numbers"><strong id="proteinCurrent">0</strong> / <span id="proteinTarget">75</span> g</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill fill-protein" id="proteinBar"></div>
+            </div>
+          </div>
+
+          <div class="macro-item">
+            <div class="macro-top">
+              <span class="macro-name"><i class="dot dot-fat"></i> Lemak</span>
+              <span class="macro-numbers"><strong id="fatCurrent">0</strong> / <span id="fatTarget">65</span> g</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill fill-fat" id="fatBar"></div>
+            </div>
+          </div>
+
+          <div class="macro-item">
+            <div class="macro-top">
+              <span class="macro-name"><i class="dot dot-fiber"></i> Serat &amp; Sayur</span>
+              <span class="macro-numbers"><strong id="fiberCurrent">0</strong> / <span id="fiberTarget">30</span> g</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill fill-fiber" id="fiberBar"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Green Score & Hydration Card -->
+      <article class="card wellness-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Green Score &amp; Hidrasi</h2>
+            <p class="card-sub">Kualitas pilihan makan &amp; air minum</p>
+          </div>
+        </div>
+
+        <div class="green-score-box">
+          <div class="score-circle" id="greenScoreBadge">
+            <span id="greenScoreValue">0</span>
+            <small>/100</small>
+          </div>
+          <div class="score-info">
+            <h3 id="greenScoreTitle">Mulai Catat Menu Sehat</h3>
+            <p id="greenScoreDesc">Tambahkan makanan kaya sayur, buah, atau protein seimbang untuk menaikkan skor.</p>
+          </div>
+        </div>
+
+        <div class="water-tracker">
+          <div class="water-head">
+            <span>Asupan Air Minum</span>
+            <strong id="waterCountLabel">0 / 8 gelas</strong>
+          </div>
+          <div class="water-glasses" id="waterGlasses" aria-label="Catatan gelas air"></div>
+          <div class="water-actions">
+            <button type="button" class="btn btn-sm btn-soft" id="removeWaterBtn">- 1 Gelas</button>
+            <button type="button" class="btn btn-sm btn-primary" id="addWaterBtn">+ 1 Gelas</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4 Meal Sections -->
+    <section class="meals-section" aria-label="Catatan waktu makan harian">
+      <div class="section-heading">
+        <div>
+          <h2>Catatan Makan Harian</h2>
+          <p>Kelola asupan di setiap sesi makan agar kebutuhan gizimu tetap terjaga.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="clearDayBtn">Kosongkan Hari Ini</button>
+      </div>
+
+      <div class="meals-grid" id="mealsGrid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <div class="explore-callout">
+        <div>
+          <h3>Bingung mau masak atau makan sehat di mana hari ini?</h3>
+          <p>Lihat kumpulan resep rumahan praktis atau rekomendasi menu &amp; tempat makan sehat pilihan Green Plate.</p>
+        </div>
+        <div class="explore-callout-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="jumpToRecipesBtn">Buka Resep Sehat</button>
+          <button type="button" class="btn btn-primary btn-sm" id="jumpToPlacesBtn">Lihat Rekomendasi Tempat</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Insight -->
+    <section class="weekly-card" aria-label="Ringkasan 7 hari terakhir">
+      <div class="section-heading">
+        <div>
+          <h2>Ringkasan 7 Hari Terakhir</h2>
+          <p>Lihat konsistensi asupan kalorimu dan hari berturut-turut mencatat.</p>
+        </div>
+        <span class="weekly-streak" id="weeklyStreakLabel">0 hari beruntun</span>
+      </div>
+      <div class="weekly-bars" id="weeklyBars"></div>
+    </section>
+    </div>
+
+    <!-- View 2: Resep Masak Sendiri -->
+    <section id="recipesView" class="view-panel" hidden aria-label="Resep makanan sehat rumahan">
+      <div class="section-heading">
+        <div>
+          <h2>Resep Makanan Sehat Rumahan &amp; Komunitas</h2>
+          <p>Resep praktis bahan sekitar—bisa dimasak sendiri, dicatat ke catatan harian, atau bagikan resep sehat versimu.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="openShareRecipeBtn">+ Bagikan Resepmu</button>
+      </div>
+
+      <div class="community-info-bar" id="communityInfoBar">
+        <span id="communityStatusText">Masuk atau daftar akun untuk ikut membagikan resep sehat versimu ke komunitas Green Plate.</span>
+        <button type="button" class="btn btn-soft btn-sm" id="communityAuthShortcutBtn">Daftar / Masuk Akun</button>
+      </div>
+
+      <div class="discover-toolbar">
+        <input
+          type="search"
+          id="recipeSearchInput"
+          class="input"
+          placeholder="Cari resep, bahan, atau penulis (misal: ayam, tempe, @rani_sehat)..."
+        />
+        <div class="filter-chips no-margin" id="recipeFilterChips">
+          <button type="button" class="filter-chip active" data-filter="semua">Semua</button>
+          <button type="button" class="filter-chip" data-filter="komunitas">Resep Komunitas</button>
+          <button type="button" class="filter-chip" data-filter="sarapan">Sarapan</button>
+          <button type="button" class="filter-chip" data-filter="utama">Makan Utama</button>
+          <button type="button" class="filter-chip" data-filter="cepat">Cepat (&le;15 mnt)</button>
+          <button type="button" class="filter-chip" data-filter="nabati">Ramah Nabati</button>
+        </div>
+      </div>
+
+      <div class="cards-grid-2" id="recipesGrid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- View 3: Rekomendasi Menu & Tempat Makan Sehat -->
+    <section id="placesView" class="view-panel" hidden aria-label="Rekomendasi makanan dan tempat makan sehat">
+      <div class="section-heading">
+        <div>
+          <h2>Rekomendasi Tempat Makan &amp; Menu Sehat</h2>
+          <p>Pilihan gerai sehat hingga trik cerdas memilih menu di warung lokal agar gizi harianmu tetap terjaga.</p>
+        </div>
+      </div>
+
+      <div class="discover-toolbar">
+        <input
+          type="search"
+          id="placeSearchInput"
+          class="input"
+          placeholder="Cari makanan sehat mudah dicari, menu, atau nama tempat (misal: tempe, ikan, pepaya, pecel, salad)..."
+        />
+        <div class="filter-chips no-margin" id="placeFilterChips">
+          <button type="button" class="filter-chip active" data-filter="semua">Semua</button>
+          <button type="button" class="filter-chip" data-filter="salad-plant">Salad &amp; Plant-Based</button>
+          <button type="button" class="filter-chip" data-filter="bowl">Healthy Bowl</button>
+          <button type="button" class="filter-chip" data-filter="lokal">Kuliner Lokal Hemat</button>
+        </div>
+      </div>
+
+      <div class="cards-grid-2" id="placesGrid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <div class="section-heading snack-heading">
+        <div>
+          <h2>Makanan Sehat &amp; Mudah Dicari Sehari-hari</h2>
+          <p>Bahan pokok, lauk, sayur, dan buah lokal bergizi yang gampang ditemukan di pasar, tukang sayur, warteg, atau minimarket.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid-3" id="everydayFoodsGrid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <div class="section-heading snack-heading">
+        <div>
+          <h2>Rekomendasi Camilan &amp; Pilihan Praktis</h2>
+          <p>Alternatif sehat yang gampang ditemukan di minimarket, pasar, atau aplikasi pesan-antar.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid-3" id="quickSnacksGrid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Green Plate</strong> — Segar, Sehat, dan Lezat. Mendukung pola hidup sehat (SDG 3) &amp; konsumsi berkelanjutan (SDG 12).
+      </p>
+      <p class="footer-note">Data tersimpan otomatis di browser kamu (LocalStorage).</p>
+    </div>
+  </footer>
+
+  <!-- Modal: Tambah Makanan -->
+  <div class="modal-backdrop" id="mealModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mealModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="mealModalTitle">Tambah Makanan</h2>
+          <p class="modal-sub">Pilih dari daftar menu sehat atau masukkan manual</p>
+        </div>
+        <button type="button" class="close-btn" id="closeMealModalBtn" aria-label="Tutup modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Target Meal Category Selector -->
+        <div class="form-group">
+          <span class="field-label" id="mealCategoryLabel">Waktu Makan</span>
+          <div class="meal-pill-selector" id="mealCategoryPills" role="radiogroup" aria-labelledby="mealCategoryLabel">
+            <button type="button" class="meal-pill active" data-meal="sarapan">Sarapan</button>
+            <button type="button" class="meal-pill" data-meal="siang">Makan Siang</button>
+            <button type="button" class="meal-pill" data-meal="malam">Makan Malam</button>
+            <button type="button" class="meal-pill" data-meal="camilan">Camilan</button>
+          </div>
+        </div>
+
+        <!-- Tabs: Preset vs Custom -->
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" id="tabPresetBtn" role="tab" aria-selected="true">
+            Menu Cepat &amp; Sehat
+          </button>
+          <button type="button" class="tab-btn" id="tabCustomBtn" role="tab" aria-selected="false">
+            Input Manual
+          </button>
+        </div>
+
+        <!-- Tab 1: Preset Foods -->
+        <div id="presetTabPanel">
+          <div class="preset-controls">
+            <input
+              type="search"
+              id="foodSearchInput"
+              class="input"
+              placeholder="Cari menu (misal: gado-gado, ayam, oatmeal, salad)..."
+            />
+            <div class="portion-control">
+              <label for="portionMultiplier">Porsi:</label>
+              <select id="portionMultiplier" class="input select-sm">
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x (Standar)</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-chips" id="presetFilterChips">
+            <button type="button" class="filter-chip active" data-filter="semua">Semua</button>
+            <button type="button" class="filter-chip" data-filter="sarapan">Sarapan</button>
+            <button type="button" class="filter-chip" data-filter="utama">Menu Utama</button>
+            <button type="button" class="filter-chip" data-filter="nabati">Nabati / Sayur</button>
+            <button type="button" class="filter-chip" data-filter="camilan">Buah &amp; Camilan</button>
+          </div>
+
+          <div class="preset-list" id="presetFoodList">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Tab 2: Custom Food Form -->
+        <form id="customFoodForm" hidden>
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label for="customName">Nama Makanan / Minuman *</label>
+              <input type="text" id="customName" class="input" placeholder="Contoh: Nasi Merah + Ikan Bakar" required />
+            </div>
+            <div class="form-group flex-1">
+              <label for="customPortion">Keterangan Porsi</label>
+              <input type="text" id="customPortion" class="input" placeholder="1 piring / 1 mangkok" value="1 porsi" />
+            </div>
+          </div>
+
+          <div class="form-grid-5">
+            <div class="form-group">
+              <label for="customCalories">Kalori (kkal) *</label>
+              <input type="number" id="customCalories" class="input" min="0" max="5000" placeholder="350" required />
+            </div>
+            <div class="form-group">
+              <label for="customCarbs">Karbo (g)</label>
+              <input type="number" id="customCarbs" class="input" min="0" step="0.1" placeholder="40" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="customProtein">Protein (g)</label>
+              <input type="number" id="customProtein" class="input" min="0" step="0.1" placeholder="22" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="customFat">Lemak (g)</label>
+              <input type="number" id="customFat" class="input" min="0" step="0.1" placeholder="10" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="customFiber">Serat (g)</label>
+              <input type="number" id="customFiber" class="input" min="0" step="0.1" placeholder="6" value="0" />
+            </div>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="customIsGreen" checked />
+              <span>Termasuk makanan sehat / kaya sayur / minim olahan (menambah Green Score)</span>
+            </label>
+          </div>
+
+          <div class="modal-footer-actions">
+            <button type="submit" class="btn btn-primary btn-block">Simpan ke Catatan Makan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Atur Target Harian -->
+  <div class="modal-backdrop" id="targetModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="targetModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="targetModalTitle">Atur Target Nutrisi Harian</h2>
+          <p class="modal-sub">Sesuaikan target kalori dan makromu</p>
+        </div>
+        <button type="button" class="close-btn" id="closeTargetModalBtn" aria-label="Tutup modal">&times;</button>
+      </div>
+
+      <form id="targetForm" class="modal-body">
+        <div class="form-group profile-block">
+          <span class="field-label">Profil (untuk hitung target otomatis)</span>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="profileWeight">Berat (kg)</label>
+              <input type="number" id="profileWeight" class="input" min="20" max="300" step="0.1" placeholder="60" />
+            </div>
+            <div class="form-group">
+              <label for="profileHeight">Tinggi (cm)</label>
+              <input type="number" id="profileHeight" class="input" min="100" max="230" placeholder="170" />
+            </div>
+            <div class="form-group">
+              <label for="profileAge">Umur (tahun)</label>
+              <input type="number" id="profileAge" class="input" min="10" max="100" placeholder="20" />
+            </div>
+            <div class="form-group">
+              <label for="profileSex">Jenis Kelamin</label>
+              <select id="profileSex" class="input">
+                <option value="male">Pria</option>
+                <option value="female">Wanita</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="profileActivity">Aktivitas</label>
+              <select id="profileActivity" class="input">
+                <option value="1.2">Jarang (duduk)</option>
+                <option value="1.375">Ringan</option>
+                <option value="1.55" selected>Sedang</option>
+                <option value="1.725">Aktif</option>
+                <option value="1.9">Sangat aktif</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="profileGoal">Tujuan</label>
+              <select id="profileGoal" class="input">
+                <option value="lose">Turun berat</option>
+                <option value="maintain" selected>Jaga berat</option>
+                <option value="gain">Naik berat</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm btn-block" id="autoTargetBtn">Hitung Target Otomatis dari Profil</button>
+        </div>
+        <div class="form-group">
+          <label for="targetCaloriesInput">Target Kalori (kkal/hari)</label>
+          <input type="number" id="targetCaloriesInput" class="input" min="800" max="6000" step="50" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="targetCarbsInput">Target Karbohidrat (g)</label>
+            <input type="number" id="targetCarbsInput" class="input" min="20" max="800" required />
+          </div>
+          <div class="form-group">
+            <label for="targetProteinInput">Target Protein (g)</label>
+            <input type="number" id="targetProteinInput" class="input" min="20" max="400" required />
+          </div>
+          <div class="form-group">
+            <label for="targetFatInput">Target Lemak (g)</label>
+            <input type="number" id="targetFatInput" class="input" min="10" max="300" required />
+          </div>
+          <div class="form-group">
+            <label for="targetFiberInput">Target Serat (g)</label>
+            <input type="number" id="targetFiberInput" class="input" min="5" max="150" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="budgetInput">Anggaran Makan Harian (Rp)</label>
+          <input type="number" id="budgetInput" class="input" min="0" step="1000" placeholder="35000" />
+        </div>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-outline" id="defaultTargetsBtn">Reset Standar (2000 kkal)</button>
+          <button type="submit" class="btn btn-primary">Simpan Target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Detail Resep -->
+  <div class="modal-backdrop" id="recipeModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="recipeModalTitle">Detail Resep</h2>
+          <p class="modal-sub" id="recipeModalMeta"></p>
+        </div>
+        <button type="button" class="close-btn" id="closeRecipeModalBtn" aria-label="Tutup modal resep">&times;</button>
+      </div>
+      <div class="modal-body" id="recipeModalBody">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Akun (Daftar, Masuk, Profil) -->
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="authModalTitle">Akun Green Plate</h2>
+          <p class="modal-sub" id="authModalSub">Daftar atau masuk untuk berbagi resep &amp; simpan catatanmu</p>
+        </div>
+        <button type="button" class="close-btn" id="closeAuthModalBtn" aria-label="Tutup modal akun">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="authFormsWrapper">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" id="tabLoginBtn" role="tab" aria-selected="true">
+              Masuk
+            </button>
+            <button type="button" class="tab-btn" id="tabRegisterBtn" role="tab" aria-selected="false">
+              Daftar Akun Baru
+            </button>
+          </div>
+
+          <p class="auth-error" id="authErrorMsg" hidden></p>
+
+          <!-- Form Masuk -->
+          <form id="loginForm" class="auth-form">
+            <div class="form-group">
+              <label for="loginIdentifier">Email atau Username *</label>
+              <input type="text" id="loginIdentifier" class="input" placeholder="contoh: budi@email.com atau budi_sehat" required />
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Kata Sandi *</label>
+              <input type="password" id="loginPassword" class="input" placeholder="Masukkan kata sandi" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Masuk ke Akun</button>
+            <p class="auth-note">
+              Catatan: Akun dan resep komunitas tersimpan lokal di browser perangkat ini (LocalStorage).
+            </p>
+          </form>
+
+          <!-- Form Daftar -->
+          <form id="registerForm" class="auth-form" hidden>
+            <div class="form-group">
+              <label for="regName">Nama Lengkap *</label>
+              <input type="text" id="regName" class="input" placeholder="Contoh: Rania Putri" required />
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="regUsername">Username *</label>
+                <input type="text" id="regUsername" class="input" placeholder="rania_sehat" required />
+              </div>
+              <div class="form-group">
+                <label for="regEmail">Email *</label>
+                <input type="email" id="regEmail" class="input" placeholder="rania@email.com" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="regPassword">Kata Sandi (min. 6 karakter) *</label>
+              <input type="password" id="regPassword" class="input" minlength="6" placeholder="Minimal 6 karakter" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Daftar &amp; Masuk</button>
+            <p class="auth-note">
+              Catatan: Akun dan resep komunitas tersimpan lokal di browser perangkat ini (LocalStorage).
+            </p>
+          </form>
+        </div>
+
+        <!-- Profil Saat Sudah Login -->
+        <div id="profilePanel" class="profile-panel" hidden>
+          <div class="profile-card">
+            <div class="profile-avatar" id="profileAvatar">G</div>
+            <div>
+              <h3 id="profileName">Nama Pengguna</h3>
+              <p id="profileHandle">@username</p>
+              <p class="profile-email" id="profileEmail">email@example.com</p>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Resep Dibagikan</span>
+              <span class="mini-stat-val" id="profileRecipeCount">0 resep</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Total Suka Diterima</span>
+              <span class="mini-stat-val" id="profileLikesCount">0 suka</span>
+            </div>
+          </div>
+
+          <div class="modal-footer-actions">
+            <button type="button" class="btn btn-outline" id="profileShareRecipeBtn">+ Bagikan Resep Baru</button>
+            <button type="button" class="btn btn-danger-soft" id="logoutBtn">Keluar Akun</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Bagikan Resep Komunitas -->
+  <div class="modal-backdrop" id="shareRecipeModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareRecipeModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="shareRecipeModalTitle">Bagikan Resep Sehatmu</h2>
+          <p class="modal-sub">Inspirasi orang lain untuk hidup lebih sehat dengan resep andalanmu</p>
+        </div>
+        <button type="button" class="close-btn" id="closeShareRecipeModalBtn" aria-label="Tutup modal bagikan resep">&times;</button>
+      </div>
+
+      <form id="shareRecipeForm" class="modal-body">
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="shareTitle">Nama Resep *</label>
+            <input type="text" id="shareTitle" class="input" placeholder="Contoh: Tahu Kukus Jamur Kecap Jahe" required />
+          </div>
+          <div class="form-group flex-1">
+            <label for="shareMealType">Kategori *</label>
+            <select id="shareMealType" class="input">
+              <option value="sarapan">Sarapan</option>
+              <option value="utama" selected>Makan Utama</option>
+              <option value="camilan">Camilan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="shareSummary">Deskripsi Singkat *</label>
+          <input type="text" id="shareSummary" class="input" placeholder="Jelaskan singkat kenapa menu ini enak dan sehat..." required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="shareDuration">Lama Memasak</label>
+            <input type="text" id="shareDuration" class="input" value="15 mnt" placeholder="15 mnt" />
+          </div>
+          <div class="form-group flex-1">
+            <label for="sharePortion">Porsi</label>
+            <input type="text" id="sharePortion" class="input" value="1 piring" placeholder="1 piring / 1 mangkok" />
+          </div>
+          <div class="form-group flex-1">
+            <label for="shareDifficulty">Tingkat</label>
+            <select id="shareDifficulty" class="input">
+              <option value="Anak Kos Friendly">Anak Kos Friendly</option>
+              <option value="Mudah" selected>Mudah</option>
+              <option value="Sedang">Sedang</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-5">
+          <div class="form-group">
+            <label for="shareCalories">Kalori (kkal) *</label>
+            <input type="number" id="shareCalories" class="input" min="10" max="3000" placeholder="320" required />
+          </div>
+          <div class="form-group">
+            <label for="shareCarbs">Karbo (g)</label>
+            <input type="number" id="shareCarbs" class="input" min="0" step="0.1" value="30" />
+          </div>
+          <div class="form-group">
+            <label for="shareProtein">Protein (g)</label>
+            <input type="number" id="shareProtein" class="input" min="0" step="0.1" value="18" />
+          </div>
+          <div class="form-group">
+            <label for="shareFat">Lemak (g)</label>
+            <input type="number" id="shareFat" class="input" min="0" step="0.1" value="10" />
+          </div>
+          <div class="form-group">
+            <label for="shareFiber">Serat (g)</label>
+            <input type="number" id="shareFiber" class="input" min="0" step="0.1" value="6" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="shareIngredients">Bahan-bahan (1 bahan per baris) *</label>
+            <textarea id="shareIngredients" class="input textarea" rows="4" placeholder="150 g tahu putih&#10;100 g jamur tiram&#10;1 ruas jahe iris tipis" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="shareSteps">Cara Membuat (1 langkah per baris) *</label>
+            <textarea id="shareSteps" class="input textarea" rows="4" placeholder="Tata tahu dan jamur di mangkok tahan panas.&#10;Siram sedikit kecap asin dan jahe.&#10;Kukus 12 menit hingga matang." required></textarea>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="shareTip">Tips Sehat (Opsional)</label>
+          <input type="text" id="shareTip" class="input" placeholder="Misal: Bisa ditambah daun bawang sebelum disajikan." />
+        </div>
+
+        <div class="checkbox-inline-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="shareIsQuick" checked />
+            <span>Cepat dibuat (&le;15 menit)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="shareIsPlant" />
+            <span>Ramah Nabati / Banyak Sayur</span>
+          </label>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-outline" id="cancelShareRecipeBtn">Batal</button>
+          <button type="submit" class="btn btn-primary">Terbitkan Resep</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Saran Menu Hari Ini -->
+  <div class="modal-backdrop" id="suggestModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="suggestModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="suggestModalTitle">Hari Ini Makan Apa?</h3>
+          <p class="modal-sub">Saran otomatis sesuai sisa kalori &amp; anggaran kamu.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeSuggestModalBtn" aria-label="Tutup modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="suggestSummary" class="suggest-summary"></div>
+        <div id="suggestList" class="suggest-list"></div>
+      </div>
+      <div class="modal-footer-actions">
+        <button type="button" class="btn btn-outline" id="suggestRerollBtn">Acak Ulang</button>
+        <button type="button" class="btn btn-primary" id="suggestAddAllBtn">Tambah Semua ke Catatan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Panduan Porsi Bergambar -->
+  <div class="modal-backdrop" id="portionGuideModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="portionGuideTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="portionGuideTitle">Panduan Porsi Bergambar</h3>
+          <p class="modal-sub">Biar tahu "100 gram" itu seberapa banyak.</p>
+        </div>
+        <button type="button" class="close-btn" id="closePortionGuideBtn" aria-label="Tutup modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="portion-guide-grid">
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/rice.jpg" alt="Nasi putih" loading="lazy" />
+            <strong class="portion-amount">100 gram nasi</strong>
+            <span class="portion-compare">≈ 1 centong nasi</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/rice.jpg" alt="Nasi putih" loading="lazy" />
+            <strong class="portion-amount">50 gram nasi</strong>
+            <span class="portion-compare">≈ ½ centong nasi</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/ayam.jpg" alt="Ayam panggang" loading="lazy" />
+            <strong class="portion-amount">100 gram ayam</strong>
+            <span class="portion-compare">≈ 1 telapak tangan</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/tempe.jpg" alt="Tempe goreng" loading="lazy" />
+            <strong class="portion-amount">100 gram tempe</strong>
+            <span class="portion-compare">≈ 2 potong sedang</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/tahu.jpg" alt="Tahu putih" loading="lazy" />
+            <strong class="portion-amount">100 gram tahu</strong>
+            <span class="portion-compare">≈ 2 kotak kecil</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/sayur.jpg" alt="Brokoli / sayur hijau" loading="lazy" />
+            <strong class="portion-amount">100 gram sayur</strong>
+            <span class="portion-compare">≈ 1 mangkok sayur</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/telur.jpg" alt="Telur rebus" loading="lazy" />
+            <strong class="portion-amount">1 butir telur</strong>
+            <span class="portion-compare">≈ 50 gram</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/pisang.jpg" alt="Pisang cavendish" loading="lazy" />
+            <strong class="portion-amount">1 buah pisang</strong>
+            <span class="portion-compare">≈ 100 gram</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/gado-gado.jpg" alt="Gado-gado" loading="lazy" />
+            <strong class="portion-amount">1 porsi gado-gado</strong>
+            <span class="portion-compare">≈ 250 gram</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/nasi-goreng.jpg" alt="Nasi goreng" loading="lazy" />
+            <strong class="portion-amount">1 piring nasi goreng</strong>
+            <span class="portion-compare">≈ 250 gram</span>
+          </div>
+          <div class="portion-guide-card">
+            <img class="portion-guide-img" src="assets/portion/rice.jpg" alt="Nasi putih" loading="lazy" />
+            <strong class="portion-amount">1 kg nasi</strong>
+            <span class="portion-compare">≈ 10 centong nasi</span>
+          </div>
+        </div>
+        <p class="portion-guide-note">
+          Angka ini perkiraan rumahan, bisa beda tergantung ukuran tangan, gelas, dan piring. Foto hanya contoh porsi,
+          bukan takaran pas. Tiap menu di catatan harian juga sudah diberi tanda visual seperti ini.
+        </p>
+        <p class="portion-guide-credit">
+          Sumber foto: Wikimedia Commons — nasi (Calgary Reviews, CC BY 2.0), tempe (Fido Cahya, CC BY-SA 4.0), tahu
+          (Who'sisthis, CC BY 4.0), brokoli (Fir0002, GFDL 1.2), ayam (Anrachma, CC BY-SA 4.0), telur (Ramesh NG,
+          CC BY-SA 2.0), gado-gado (Sakurai Midori, CC BY 3.0), nasi goreng (Helito, CC BY-SA 4.0), pisang (Augustus
+          Binu, CC BY-SA 3.0).
+        </p>
+      </div>
+      <div class="modal-footer-actions">
+        <button type="button" class="btn btn-primary" id="closePortionGuideBtn2">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
