@@ -1315,6 +1315,368 @@ function findPortionPhoto(name = "") {
   return null;
 }
 
+const UNIT_FACTORS = {
+  centong: 1,
+  butir: 1,
+  potong: 1,
+  buah: 1,
+  porsi: 1,
+  piring: 2.5,
+  mangkok: 1.5,
+  gelas: 1,
+  bungkus: 1,
+  lembar: 1,
+  sdm: 0.15,
+  sendok: 0.15,
+  ons: 1,
+  kilogram: 10,
+  kg: 10,
+  gram: 0.01,
+  gr: 0.01,
+  g: 0.01
+};
+
+const QUICK_FOODS = [
+  {
+    name: "Nasi goreng",
+    aliases: ["nasi goreng"],
+    unit: "piring",
+    isGreen: false,
+    per: { calories: 430, carbs: 55, protein: 12, fat: 15, fiber: 2 }
+  },
+  {
+    name: "Nasi merah",
+    aliases: ["nasi merah", "beras merah"],
+    unit: "centong",
+    isGreen: true,
+    per: { calories: 110, carbs: 23, protein: 2.6, fat: 0.9, fiber: 1.8 }
+  },
+  {
+    name: "Nasi putih",
+    aliases: ["nasi putih", "nasi"],
+    unit: "centong",
+    isGreen: false,
+    per: { calories: 130, carbs: 28, protein: 2.7, fat: 0.3, fiber: 0.4 }
+  },
+  {
+    name: "Mie goreng",
+    aliases: ["mie goreng", "mi goreng", "mie", "mi"],
+    unit: "bungkus",
+    isGreen: false,
+    per: { calories: 380, carbs: 55, protein: 8, fat: 14, fiber: 2 }
+  },
+  {
+    name: "Bubur ayam",
+    aliases: ["bubur ayam", "bubur"],
+    unit: "porsi",
+    isGreen: false,
+    per: { calories: 320, carbs: 44, protein: 18, fat: 8, fiber: 2.5 }
+  },
+  {
+    name: "Gado-gado",
+    aliases: ["gado gado", "gado-gado", "gado"],
+    unit: "porsi",
+    isGreen: true,
+    per: { calories: 390, carbs: 38, protein: 17, fat: 19, fiber: 9 }
+  },
+  {
+    name: "Orek tempe",
+    aliases: ["orek tempe", "orek"],
+    unit: "porsi",
+    isGreen: true,
+    per: { calories: 180, carbs: 12, protein: 9, fat: 11, fiber: 2 }
+  },
+  {
+    name: "Tempe",
+    aliases: ["tempe goreng", "tempe bacem", "tempe"],
+    unit: "potong",
+    isGreen: true,
+    per: { calories: 60, carbs: 3, protein: 3.5, fat: 3.5, fiber: 0.5 }
+  },
+  {
+    name: "Tahu",
+    aliases: ["tahu goreng", "tahu"],
+    unit: "potong",
+    isGreen: true,
+    per: { calories: 55, carbs: 1.5, protein: 4, fat: 3.5, fiber: 0.3 }
+  },
+  {
+    name: "Telur dadar",
+    aliases: ["telur dadar", "telor dadar", "dadar"],
+    unit: "butir",
+    isGreen: false,
+    per: { calories: 120, carbs: 1, protein: 8, fat: 9, fiber: 0 }
+  },
+  {
+    name: "Telur rebus",
+    aliases: ["telur rebus", "telor rebus", "telur", "telor"],
+    unit: "butir",
+    isGreen: true,
+    per: { calories: 78, carbs: 0.6, protein: 6.3, fat: 5.3, fiber: 0 }
+  },
+  {
+    name: "Ayam",
+    aliases: ["ayam goreng", "ayam bakar", "ayam"],
+    unit: "potong",
+    isGreen: false,
+    per: { calories: 150, carbs: 0, protein: 13, fat: 11, fiber: 0 }
+  },
+  {
+    name: "Ikan",
+    aliases: ["ikan goreng", "ikan bakar", "ikan"],
+    unit: "potong",
+    isGreen: true,
+    per: { calories: 110, carbs: 0, protein: 15, fat: 5, fiber: 0 }
+  },
+  {
+    name: "Sayur",
+    aliases: ["sayur bening", "tumis sayur", "sayuran", "sayur", "kangkung", "bayam", "brokoli", "sop", "sup"],
+    unit: "mangkok",
+    isGreen: true,
+    per: { calories: 60, carbs: 8, protein: 3, fat: 1.5, fiber: 3 }
+  },
+  {
+    name: "Bakso",
+    aliases: ["bakso"],
+    unit: "porsi",
+    isGreen: false,
+    per: { calories: 250, carbs: 20, protein: 15, fat: 12, fiber: 1 }
+  },
+  {
+    name: "Susu",
+    aliases: ["susu"],
+    unit: "gelas",
+    isGreen: true,
+    per: { calories: 120, carbs: 12, protein: 6, fat: 4, fiber: 0 }
+  },
+  {
+    name: "Kopi",
+    aliases: ["kopi"],
+    unit: "gelas",
+    isGreen: false,
+    per: { calories: 30, carbs: 4, protein: 1, fat: 1, fiber: 0 }
+  },
+  {
+    name: "Teh",
+    aliases: ["teh"],
+    unit: "gelas",
+    isGreen: false,
+    per: { calories: 25, carbs: 6, protein: 0, fat: 0, fiber: 0 }
+  },
+  {
+    name: "Air putih",
+    aliases: ["air putih", "air mineral", "air"],
+    unit: "gelas",
+    isGreen: false,
+    per: { calories: 0, carbs: 0, protein: 0, fat: 0, fiber: 0 }
+  },
+  {
+    name: "Pisang",
+    aliases: ["pisang"],
+    unit: "buah",
+    isGreen: true,
+    per: { calories: 90, carbs: 23, protein: 1, fat: 0.3, fiber: 2.6 }
+  },
+  {
+    name: "Apel",
+    aliases: ["apel"],
+    unit: "buah",
+    isGreen: true,
+    per: { calories: 72, carbs: 19, protein: 0.4, fat: 0.2, fiber: 2.4 }
+  },
+  {
+    name: "Jeruk",
+    aliases: ["jeruk"],
+    unit: "buah",
+    isGreen: true,
+    per: { calories: 45, carbs: 11, protein: 0.9, fat: 0.1, fiber: 2.3 }
+  },
+  {
+    name: "Roti",
+    aliases: ["roti tawar", "roti"],
+    unit: "lembar",
+    isGreen: false,
+    per: { calories: 70, carbs: 12, protein: 2, fat: 1, fiber: 1 }
+  },
+  {
+    name: "Oatmeal",
+    aliases: ["oatmeal", "oat"],
+    unit: "porsi",
+    isGreen: true,
+    per: { calories: 150, carbs: 27, protein: 5, fat: 3, fiber: 4 }
+  }
+];
+
+function formatQuickQty(qty) {
+  if (Number.isInteger(qty)) return String(qty);
+  return String(qty).replace(".", ",");
+}
+
+function parseQuickLog(text) {
+  let s = String(text || "")
+    .toLowerCase()
+    .replace(/[.;]/g, ",")
+    .trim();
+  let mealId = state.selectedMealCategory || "sarapan";
+
+  const mealRules = [
+    [/\b(sarapan|pagi|breakfast)\b/, "sarapan"],
+    [/\b(makan siang|siang|lunch)\b/, "siang"],
+    [/\b(makan malam|malam|dinner)\b/, "malam"],
+    [/\b(camilan|ngemil|snack)\b/, "camilan"]
+  ];
+  for (const [re, id] of mealRules) {
+    if (re.test(s)) {
+      mealId = id;
+      s = s.replace(re, " ");
+      break;
+    }
+  }
+  s = s.replace(/\b(makan|menu)\b/g, " ");
+
+  const parts = s
+    .split(/,|\bdan\b|\+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const items = [];
+  const unmatched = [];
+  for (const part of parts) {
+    const item = parseQuickItem(part);
+    if (item) items.push(item);
+    else unmatched.push(part);
+  }
+  return { mealId, items, unmatched };
+}
+
+function parseQuickItem(part) {
+  if (!part) return null;
+  const food = QUICK_FOODS.find((f) => f.aliases.some((a) => part.includes(a)));
+  if (!food) return null;
+
+  const unitPattern =
+    "(centong|butir|potong|buah|porsi|piring|mangkok|gelas|bungkus|lembar|sdm|sendok|ons|kilogram|kg|gram|gr|g)";
+  const m = part.match(new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*${unitPattern}?`));
+
+  let qty = 1;
+  let unit = null;
+  if (m) {
+    qty = Number(m[1].replace(",", ".")) || 1;
+    if (m[2]) unit = m[2];
+  }
+
+  const factor = unit ? (unit === food.unit ? 1 : UNIT_FACTORS[unit] ?? 1) : 1;
+  const mult = qty * factor;
+
+  return {
+    uid: cryptoId(),
+    name: food.name,
+    portion: `${formatQuickQty(qty)} ${unit || food.unit}`,
+    calories: Math.round(food.per.calories * mult),
+    carbs: roundNum(food.per.carbs * mult),
+    protein: roundNum(food.per.protein * mult),
+    fat: roundNum(food.per.fat * mult),
+    fiber: roundNum(food.per.fiber * mult),
+    isGreen: !!food.isGreen,
+    price: estimatePrice(Math.round(food.per.calories * mult))
+  };
+}
+
+function applyQuickLog() {
+  const input = els.quickLogInput;
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) {
+    input.focus();
+    return;
+  }
+
+  const result = parseQuickLog(text);
+  if (!result.items.length) {
+    showToast('Belum ada makanan dikenali. Coba: "nasi 2 centong, telur dadar, orek tempe".');
+    return;
+  }
+
+  const dayData = getDayData();
+  for (const item of result.items) {
+    dayData[result.mealId].push(item);
+  }
+  saveLogs();
+  renderApp();
+  input.value = "";
+
+  const catObj = MEAL_CATEGORIES.find((c) => c.id === result.mealId);
+  let msg = `${result.items.length} item ditambahkan ke ${catObj ? catObj.label : result.mealId}`;
+  if (result.unmatched.length) msg += ` - belum dikenali: ${result.unmatched.join(", ")}`;
+  showToast(msg);
+  renderRecentItems();
+}
+
+function getFrequentItems(limit = 8) {
+  const freq = new Map();
+  const logs = state.logs || {};
+  for (const dateKey of Object.keys(logs)) {
+    const day = logs[dateKey];
+    if (!day) continue;
+    for (const cat of MEAL_CATEGORIES) {
+      for (const item of day[cat.id] || []) {
+        const key = `${item.name}|${item.portion}`;
+        const entry = freq.get(key) || { item, count: 0 };
+        entry.count += 1;
+        freq.set(key, entry);
+      }
+    }
+  }
+  return [...freq.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit)
+    .map((e) => e.item);
+}
+
+function renderRecentItems() {
+  const block = els.recentBlock;
+  const wrap = els.recentChips;
+  if (!block || !wrap) return;
+  const items = getFrequentItems(8);
+  wrap.innerHTML = "";
+  if (!items.length) {
+    block.hidden = true;
+    return;
+  }
+  block.hidden = false;
+  for (const item of items) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "recent-chip";
+
+    const name = document.createElement("span");
+    name.className = "recent-chip-name";
+    name.textContent = item.name;
+
+    const cal = document.createElement("span");
+    cal.className = "recent-chip-cal";
+    cal.textContent = `${Math.round(item.calories)} kkal`;
+
+    chip.append(name, cal);
+    chip.title = `Tambah ${item.name} (${item.portion})`;
+    chip.addEventListener("click", () => {
+      addFoodToDay(state.selectedMealCategory, {
+        uid: cryptoId(),
+        name: item.name,
+        portion: item.portion,
+        calories: item.calories,
+        carbs: item.carbs,
+        protein: item.protein,
+        fat: item.fat,
+        fiber: item.fiber,
+        isGreen: item.isGreen
+      });
+      renderRecentItems();
+    });
+    wrap.appendChild(chip);
+  }
+}
+
 function parsePortionGrams(text = "") {
   const m = String(text).match(/(\d+(?:[.,]\d+)?)\s*(kg|kilogram|g|gram|gr)\b/i);
   if (!m) return null;
@@ -1609,6 +1971,32 @@ function renderWeeklyInsight() {
     col.append(bar, label);
     els.weeklyBars.appendChild(col);
   }
+
+  if (els.weeklyAvgLabel) {
+    const tracked = bars.filter((b) => b.items > 0);
+    if (!tracked.length) {
+      els.weeklyAvgLabel.textContent = "Belum ada catatan dalam 7 hari terakhir.";
+      els.weeklyAvgLabel.className = "weekly-avg";
+    } else {
+      const avg = Math.round(tracked.reduce((sum, b) => sum + b.calories, 0) / tracked.length);
+      const target = state.targets.calories;
+      const diff = avg - target;
+      const tolerance = Math.max(150, target * 0.1);
+      let status = "sesuai target";
+      let cls = "weekly-avg is-ok";
+      if (diff < -tolerance) {
+        status = "di bawah target";
+        cls = "weekly-avg is-low";
+      } else if (diff > tolerance) {
+        status = "di atas target";
+        cls = "weekly-avg is-high";
+      }
+      els.weeklyAvgLabel.textContent =
+        `Rata-rata ${tracked.length} hari: ${avg.toLocaleString("id-ID")} kkal/hari - ${status}` +
+        ` (target ${target.toLocaleString("id-ID")})`;
+      els.weeklyAvgLabel.className = cls;
+    }
+  }
 }
 
 function openSuggestModal() {
@@ -1886,6 +2274,11 @@ const els = {
   budgetRemainingValue: document.getElementById("budgetRemainingValue"),
   weeklyBars: document.getElementById("weeklyBars"),
   weeklyStreakLabel: document.getElementById("weeklyStreakLabel"),
+  weeklyAvgLabel: document.getElementById("weeklyAvgLabel"),
+  quickLogInput: document.getElementById("quickLogInput"),
+  quickLogBtn: document.getElementById("quickLogBtn"),
+  recentBlock: document.getElementById("recentBlock"),
+  recentChips: document.getElementById("recentChips"),
   suggestMenuBtn: document.getElementById("suggestMenuBtn"),
   suggestModal: document.getElementById("suggestModal"),
   closeSuggestModalBtn: document.getElementById("closeSuggestModalBtn"),
@@ -2857,6 +3250,7 @@ function openMealModal(categoryId = "sarapan") {
   setMealCategorySelection(categoryId);
   els.mealModal.hidden = false;
   renderPresetFoods();
+  renderRecentItems();
   els.foodSearchInput.focus();
 }
 
@@ -3009,6 +3403,18 @@ function initEvents() {
   els.quickAddBtn.addEventListener("click", () => openMealModal("sarapan"));
   els.heroAddMealBtn.addEventListener("click", () => openMealModal("siang"));
   els.closeMealModalBtn.addEventListener("click", closeMealModal);
+
+  if (els.quickLogBtn) {
+    els.quickLogBtn.addEventListener("click", applyQuickLog);
+  }
+  if (els.quickLogInput) {
+    els.quickLogInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyQuickLog();
+      }
+    });
+  }
 
   els.mealModal.addEventListener("click", (e) => {
     if (e.target === els.mealModal) closeMealModal();

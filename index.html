@@ -281,6 +281,7 @@
         <span class="weekly-streak" id="weeklyStreakLabel">0 hari beruntun</span>
       </div>
       <div class="weekly-bars" id="weeklyBars"></div>
+      <p class="weekly-avg" id="weeklyAvgLabel">Belum ada catatan dalam 7 hari terakhir.</p>
     </section>
     </div>
 
@@ -415,6 +416,31 @@
             <button type="button" class="meal-pill" data-meal="malam">Makan Malam</button>
             <button type="button" class="meal-pill" data-meal="camilan">Camilan</button>
           </div>
+        </div>
+
+        <!-- Input Cepat Bahasa Sehari-hari -->
+        <div class="quicklog-block">
+          <label class="field-label" for="quickLogInput">Input cepat (tulis bebas)</label>
+          <div class="quicklog-row">
+            <input
+              type="text"
+              id="quickLogInput"
+              class="input"
+              placeholder="Misal: siang nasi 3 centong, telur dadar, orek tempe"
+              autocomplete="off"
+            />
+            <button type="button" class="btn btn-primary" id="quickLogBtn">Catat</button>
+          </div>
+          <p class="quicklog-hint">
+            Sebut waktu (pagi/siang/malam/camilan) di awal, pisahkan makanan dengan koma. Angka &amp; satuan
+            (centong, butir, potong, gelas, piring) opsional.
+          </p>
+        </div>
+
+        <!-- Sering Dicatat -->
+        <div class="recent-block" id="recentBlock" hidden>
+          <span class="field-label">Sering dicatat (klik untuk tambah)</span>
+          <div class="recent-chips" id="recentChips"></div>
         </div>
 
         <!-- Tabs: Preset vs Custom -->

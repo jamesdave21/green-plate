@@ -1757,6 +1757,25 @@ select {
   font-weight: 600;
 }
 
+.weekly-avg {
+  margin-top: 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.weekly-avg.is-ok {
+  color: var(--green-primary-dark);
+}
+
+.weekly-avg.is-low {
+  color: #b7791f;
+}
+
+.weekly-avg.is-high {
+  color: var(--danger);
+}
+
 .suggest-summary {
   margin-bottom: 16px;
 }
@@ -2065,4 +2084,78 @@ select {
   font-size: 0.68rem;
   line-height: 1.5;
   opacity: 0.85;
+}
+
+/* ===== Input cepat & sering dicatat ===== */
+.quicklog-block {
+  margin-bottom: 18px;
+  padding: 16px;
+  background: var(--green-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.quicklog-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.quicklog-row .input {
+  flex: 1;
+}
+
+.quicklog-hint {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.recent-block {
+  margin-bottom: 18px;
+}
+
+.recent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.recent-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.recent-chip:hover {
+  background: var(--green-soft);
+  border-color: var(--green-primary);
+}
+
+.recent-chip-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.recent-chip-cal {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 560px) {
+  .quicklog-row {
+    flex-direction: column;
+  }
 }
