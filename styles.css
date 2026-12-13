@@ -1969,3 +1969,100 @@ select {
   color: #eaf3df;
   letter-spacing: 0.02em;
 }
+
+/* ===== Gambaran porsi di dalam resep ===== */
+.recipe-hero {
+  margin: 0 0 4px;
+}
+
+.recipe-hero img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+.recipe-hero figcaption {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.recipe-portion-note {
+  margin: -4px 0 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.recipe-portion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.recipe-portion-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.recipe-portion-card img {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.recipe-portion-emoji {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  background: var(--green-soft);
+  border-radius: var(--radius-sm);
+}
+
+.recipe-portion-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.recipe-portion-text strong {
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.recipe-portion-text span {
+  font-size: 0.8rem;
+  color: var(--green-primary-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .recipe-portion-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.footer-credit {
+  font-size: 0.68rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}

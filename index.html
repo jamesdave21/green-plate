@@ -36,7 +36,6 @@
           </button>
         </div>
         <button type="button" class="btn btn-outline" id="openTargetsBtn">Atur Target</button>
-        <button type="button" class="btn btn-outline" id="openPortionGuideBtn">Panduan Porsi</button>
         <button type="button" class="btn btn-outline" id="accountNavBtn">Masuk / Daftar</button>
         <button type="button" class="btn btn-primary" id="quickAddBtn">+ Catat Makan</button>
       </div>
@@ -380,6 +379,18 @@
         <strong>Green Plate</strong> — Segar, Sehat, dan Lezat. Mendukung pola hidup sehat (SDG 3) &amp; konsumsi berkelanjutan (SDG 12).
       </p>
       <p class="footer-note">Data tersimpan otomatis di browser kamu (LocalStorage).</p>
+      <p class="footer-note">
+        Info gizi di aplikasi ini berupa perkiraan dari data makanan umum, bukan pengganti saran ahli gizi.
+      </p>
+      <p class="footer-note footer-credit">
+        Kredit foto: Wikimedia Commons — nasi (Calgary Reviews, CC BY 2.0), nasi merah (Ceeseven, CC BY-SA 4.0), tempe
+        (Fido Cahya, CC BY-SA 4.0), tahu (Who'sisthis, CC BY 4.0), brokoli (Fir0002, GFDL 1.2), ayam (Anrachma,
+        CC BY-SA 4.0), telur (Ramesh NG, CC BY-SA 2.0), gado-gado (Sakurai Midori, CC BY 3.0), nasi goreng (Helito,
+        CC BY-SA 4.0), pisang (Augustus Binu, CC BY-SA 3.0), oatmeal (Shisma, CC BY 4.0), alpukat (Sarah Stierch,
+        CC BY 4.0), smoothie &amp; edamame (CC0), bubur (Afrogindahood, CC BY-SA 4.0), capcay (Sabil Khoer Al Munawar,
+        CC BY-SA 4.0), ikan (Jason M. C., Han, CC BY-SA 4.0), yogurt (Takeaway, CC BY-SA 4.0), ubi (FitTasteTic,
+        CC BY-SA 2.0), apel (Abhijit Tembhekar, CC BY 2.0).
+      </p>
     </div>
   </footer>
 
@@ -829,91 +840,6 @@
       <div class="modal-footer-actions">
         <button type="button" class="btn btn-outline" id="suggestRerollBtn">Acak Ulang</button>
         <button type="button" class="btn btn-primary" id="suggestAddAllBtn">Tambah Semua ke Catatan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Panduan Porsi Bergambar -->
-  <div class="modal-backdrop" id="portionGuideModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="portionGuideTitle">
-      <div class="modal-header">
-        <div>
-          <h3 id="portionGuideTitle">Panduan Porsi Bergambar</h3>
-          <p class="modal-sub">Biar tahu "100 gram" itu seberapa banyak.</p>
-        </div>
-        <button type="button" class="close-btn" id="closePortionGuideBtn" aria-label="Tutup modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="portion-guide-grid">
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/rice.jpg" alt="Nasi putih" loading="lazy" />
-            <strong class="portion-amount">100 gram nasi</strong>
-            <span class="portion-compare">≈ 1 centong nasi</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/rice.jpg" alt="Nasi putih" loading="lazy" />
-            <strong class="portion-amount">50 gram nasi</strong>
-            <span class="portion-compare">≈ ½ centong nasi</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/ayam.jpg" alt="Ayam panggang" loading="lazy" />
-            <strong class="portion-amount">100 gram ayam</strong>
-            <span class="portion-compare">≈ 1 telapak tangan</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/tempe.jpg" alt="Tempe goreng" loading="lazy" />
-            <strong class="portion-amount">100 gram tempe</strong>
-            <span class="portion-compare">≈ 2 potong sedang</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/tahu.jpg" alt="Tahu putih" loading="lazy" />
-            <strong class="portion-amount">100 gram tahu</strong>
-            <span class="portion-compare">≈ 2 kotak kecil</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/sayur.jpg" alt="Brokoli / sayur hijau" loading="lazy" />
-            <strong class="portion-amount">100 gram sayur</strong>
-            <span class="portion-compare">≈ 1 mangkok sayur</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/telur.jpg" alt="Telur rebus" loading="lazy" />
-            <strong class="portion-amount">1 butir telur</strong>
-            <span class="portion-compare">≈ 50 gram</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/pisang.jpg" alt="Pisang cavendish" loading="lazy" />
-            <strong class="portion-amount">1 buah pisang</strong>
-            <span class="portion-compare">≈ 100 gram</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/gado-gado.jpg" alt="Gado-gado" loading="lazy" />
-            <strong class="portion-amount">1 porsi gado-gado</strong>
-            <span class="portion-compare">≈ 250 gram</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/nasi-goreng.jpg" alt="Nasi goreng" loading="lazy" />
-            <strong class="portion-amount">1 piring nasi goreng</strong>
-            <span class="portion-compare">≈ 250 gram</span>
-          </div>
-          <div class="portion-guide-card">
-            <img class="portion-guide-img" src="assets/portion/rice.jpg" alt="Nasi putih" loading="lazy" />
-            <strong class="portion-amount">1 kg nasi</strong>
-            <span class="portion-compare">≈ 10 centong nasi</span>
-          </div>
-        </div>
-        <p class="portion-guide-note">
-          Angka ini perkiraan rumahan, bisa beda tergantung ukuran tangan, gelas, dan piring. Foto hanya contoh porsi,
-          bukan takaran pas. Tiap menu di catatan harian juga sudah diberi tanda visual seperti ini.
-        </p>
-        <p class="portion-guide-credit">
-          Sumber foto: Wikimedia Commons — nasi (Calgary Reviews, CC BY 2.0), tempe (Fido Cahya, CC BY-SA 4.0), tahu
-          (Who'sisthis, CC BY 4.0), brokoli (Fir0002, GFDL 1.2), ayam (Anrachma, CC BY-SA 4.0), telur (Ramesh NG,
-          CC BY-SA 2.0), gado-gado (Sakurai Midori, CC BY 3.0), nasi goreng (Helito, CC BY-SA 4.0), pisang (Augustus
-          Binu, CC BY-SA 3.0).
-        </p>
-      </div>
-      <div class="modal-footer-actions">
-        <button type="button" class="btn btn-primary" id="closePortionGuideBtn2">Mengerti</button>
       </div>
     </div>
   </div>

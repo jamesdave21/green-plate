@@ -1298,6 +1298,7 @@ const PORTION_PHOTOS = [
   [/apel|apple/i, "assets/portion/apel.jpg"],
   [/salad/i, "assets/portion/sayur.jpg"],
   [/kembung|ikan|tuna|salmon|udang|seafood|mackerel/i, "assets/portion/ikan.jpg"],
+  [/nasi merah|beras merah|brown rice|red rice/i, "assets/portion/nasi-merah.jpg"],
   [/tempe/i, "assets/portion/tempe.jpg"],
   [/tahu/i, "assets/portion/tahu.jpg"],
   [/ayam|daging|sapi|kambing/i, "assets/portion/ayam.jpg"],
@@ -1619,14 +1620,6 @@ function closeSuggestModal() {
   els.suggestModal.hidden = true;
 }
 
-function openPortionGuide() {
-  els.portionGuideModal.hidden = false;
-}
-
-function closePortionGuide() {
-  els.portionGuideModal.hidden = true;
-}
-
 function renderSuggestions() {
   const day = getDayData();
   const totals = computeDayTotals(day);
@@ -1900,10 +1893,6 @@ const els = {
   suggestList: document.getElementById("suggestList"),
   suggestAddAllBtn: document.getElementById("suggestAddAllBtn"),
   suggestRerollBtn: document.getElementById("suggestRerollBtn"),
-  portionGuideModal: document.getElementById("portionGuideModal"),
-  openPortionGuideBtn: document.getElementById("openPortionGuideBtn"),
-  closePortionGuideBtn: document.getElementById("closePortionGuideBtn"),
-  closePortionGuideBtn2: document.getElementById("closePortionGuideBtn2"),
   profileWeight: document.getElementById("profileWeight"),
   profileHeight: document.getElementById("profileHeight"),
   profileAge: document.getElementById("profileAge"),
@@ -2447,10 +2436,76 @@ function deleteCommunityRecipe(recipeId) {
   showToast("Resep komunitasmu dihapus.");
 }
 
+function createRecipePortionSection(recipe) {
+  const items = recipe.ingredients
+    .map((ing) => ({ ing, grams: parsePortionGrams(ing) }))
+    .filter((item) => item.grams);
+  if (items.length === 0) return null;
+
+  const section = document.createElement("div");
+  section.className = "recipe-detail-section";
+
+  const title = document.createElement("h3");
+  title.textContent = "Gambaran Porsi Bahan";
+
+  const note = document.createElement("p");
+  note.className = "recipe-portion-note";
+  note.textContent = "Foto dan perkiraan rumahan biar tahu ukuran gram-nya.";
+
+  const grid = document.createElement("div");
+  grid.className = "recipe-portion-grid";
+
+  for (const item of items) {
+    const card = document.createElement("div");
+    card.className = "recipe-portion-card";
+
+    const photo = findPortionPhoto(item.ing);
+    if (photo) {
+      const img = document.createElement("img");
+      img.src = photo;
+      img.alt = "";
+      img.loading = "lazy";
+      card.appendChild(img);
+    } else {
+      const emoji = document.createElement("span");
+      emoji.className = "recipe-portion-emoji";
+      emoji.textContent = inferFoodEmoji(item.ing);
+      card.appendChild(emoji);
+    }
+
+    const text = document.createElement("div");
+    text.className = "recipe-portion-text";
+    const ing = document.createElement("strong");
+    ing.textContent = item.ing;
+    const hint = document.createElement("span");
+    hint.textContent = gramsToHousehold(item.grams, item.ing);
+    text.append(ing, hint);
+    card.appendChild(text);
+    grid.appendChild(card);
+  }
+
+  section.append(title, note, grid);
+  return section;
+}
+
 function openRecipeModal(recipe) {
   els.recipeModalTitle.textContent = recipe.name;
   els.recipeModalMeta.textContent = `${recipe.portion} • ⏱ ${recipe.duration} • Tingkat: ${recipe.difficulty}`;
   els.recipeModalBody.innerHTML = "";
+
+  const heroPhoto = findPortionPhoto(recipe.name);
+  if (heroPhoto) {
+    const hero = document.createElement("figure");
+    hero.className = "recipe-hero";
+    const heroImg = document.createElement("img");
+    heroImg.src = heroPhoto;
+    heroImg.alt = recipe.name;
+    heroImg.loading = "lazy";
+    const heroCap = document.createElement("figcaption");
+    heroCap.textContent = `Ilustrasi porsi: ${recipe.portion}`;
+    hero.append(heroImg, heroCap);
+    els.recipeModalBody.appendChild(hero);
+  }
 
   const macros = createMacroChips(recipe);
 
@@ -2463,14 +2518,6 @@ function openRecipeModal(recipe) {
   for (const ing of recipe.ingredients) {
     const li = document.createElement("li");
     li.textContent = ing;
-    const grams = parsePortionGrams(ing);
-    if (grams) {
-      const hint = document.createElement("span");
-      hint.className = "portion-hint portion-hint-inline";
-      hint.textContent = `${inferFoodEmoji(ing)} ${gramsToHousehold(grams, ing)}`;
-      hint.title = `Perkiraan visual dari ${grams} gram`;
-      li.appendChild(hint);
-    }
     ingList.appendChild(li);
   }
   ingSection.append(ingTitle, ingList);
@@ -2526,7 +2573,12 @@ function openRecipeModal(recipe) {
   });
 
   logBar.append(mealSelect, logBtn);
-  els.recipeModalBody.append(macros, ingSection, stepSection, tipBox, logBar);
+
+  const portionSection = createRecipePortionSection(recipe);
+  const parts = [macros];
+  if (portionSection) parts.push(portionSection);
+  parts.push(ingSection, stepSection, tipBox, logBar);
+  els.recipeModalBody.append(...parts);
   els.recipeModal.hidden = false;
 }
 
@@ -2970,13 +3022,6 @@ function initEvents() {
   els.suggestAddAllBtn.addEventListener("click", addAllSuggested);
   els.suggestRerollBtn.addEventListener("click", renderSuggestions);
 
-  els.openPortionGuideBtn.addEventListener("click", openPortionGuide);
-  els.closePortionGuideBtn.addEventListener("click", closePortionGuide);
-  els.closePortionGuideBtn2.addEventListener("click", closePortionGuide);
-  els.portionGuideModal.addEventListener("click", (e) => {
-    if (e.target === els.portionGuideModal) closePortionGuide();
-  });
-
   els.mealCategoryPills.addEventListener("click", (e) => {
     const btn = e.target.closest(".meal-pill");
     if (btn) setMealCategorySelection(btn.dataset.meal);
@@ -3333,7 +3378,6 @@ function initEvents() {
       closeAuthModal();
       closeShareRecipeModal();
       closeSuggestModal();
-      closePortionGuide();
     }
   });
 }
