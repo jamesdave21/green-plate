@@ -1287,13 +1287,24 @@ function inferFoodEmoji(name = "") {
 const PORTION_PHOTOS = [
   [/nasi goreng/i, "assets/portion/nasi-goreng.jpg"],
   [/gado|pecel|karedok/i, "assets/portion/gado-gado.jpg"],
-  [/nasi|beras|lontong|ketupat/i, "assets/portion/rice.jpg"],
+  [/bubur/i, "assets/portion/bubur.jpg"],
+  [/capcay|cap cai/i, "assets/portion/capcay.jpg"],
+  [/oatmeal|havermut/i, "assets/portion/oatmeal.jpg"],
+  [/alpukat|avocado/i, "assets/portion/avocado.jpg"],
+  [/smoothie/i, "assets/portion/smoothie.jpg"],
+  [/edamame/i, "assets/portion/edamame.jpg"],
+  [/yogurt|yoghurt/i, "assets/portion/yogurt.jpg"],
+  [/ubi|singkong/i, "assets/portion/ubi.jpg"],
+  [/apel|apple/i, "assets/portion/apel.jpg"],
+  [/salad/i, "assets/portion/sayur.jpg"],
+  [/kembung|ikan|tuna|salmon|udang|seafood|mackerel/i, "assets/portion/ikan.jpg"],
   [/tempe/i, "assets/portion/tempe.jpg"],
   [/tahu/i, "assets/portion/tahu.jpg"],
   [/ayam|daging|sapi|kambing/i, "assets/portion/ayam.jpg"],
   [/telur/i, "assets/portion/telur.jpg"],
-  [/brokoli|sayur|bayam|kangkung|kol|wortel|buncis|timun|tomat|labu/i, "assets/portion/sayur.jpg"],
-  [/pisang/i, "assets/portion/pisang.jpg"]
+  [/pisang|banana/i, "assets/portion/pisang.jpg"],
+  [/brokoli|sayur|bayam|kangkung|kol|wortel|buncis|timun|tomat|labu|jagung/i, "assets/portion/sayur.jpg"],
+  [/nasi|beras|lontong|ketupat/i, "assets/portion/rice.jpg"]
 ];
 
 function findPortionPhoto(name = "") {
@@ -2066,6 +2077,19 @@ function renderMealCards(dayData) {
         const row = document.createElement("div");
         row.className = "food-row";
 
+        const thumb = document.createElement("div");
+        thumb.className = "food-thumb";
+        const photo = findPortionPhoto(item.name);
+        if (photo) {
+          const img = document.createElement("img");
+          img.src = photo;
+          img.alt = "";
+          img.loading = "lazy";
+          thumb.appendChild(img);
+        } else {
+          thumb.textContent = inferFoodEmoji(item.name);
+        }
+
         const main = document.createElement("div");
         main.className = "food-row-main";
 
@@ -2106,7 +2130,7 @@ function renderMealCards(dayData) {
         delBtn.addEventListener("click", () => deleteMealItem(cat.id, item.uid));
 
         right.append(kcal, delBtn);
-        row.append(main, right);
+        row.append(thumb, main, right);
         list.appendChild(row);
       }
     }
@@ -2372,6 +2396,16 @@ function renderRecipes() {
       delBtn.textContent = "Hapus";
       delBtn.addEventListener("click", () => deleteCommunityRecipe(recipe.id));
       actions.appendChild(delBtn);
+    }
+
+    const recipePhoto = findPortionPhoto(recipe.name);
+    if (recipePhoto) {
+      const recipeImg = document.createElement("img");
+      recipeImg.className = "recipe-thumb";
+      recipeImg.src = recipePhoto;
+      recipeImg.alt = recipe.name;
+      recipeImg.loading = "lazy";
+      card.appendChild(recipeImg);
     }
 
     card.append(top, title, desc, macros, actions);
