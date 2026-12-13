@@ -66,7 +66,6 @@
 
       <div class="hero-body">
         <div class="hero-badge-row">
-          <span class="pill-badge">Pelacak Gizi Harian</span>
           <span class="date-label" id="heroDateLabel">Hari Ini</span>
         </div>
         <h1 class="hero-title">Jaga Piringmu Tetap Hijau &amp; Seimbang</h1>
@@ -81,36 +80,6 @@
           <button type="button" class="btn btn-accent btn-lg" id="suggestMenuBtn" title="Dapatkan saran menu sesuai sisa kalori &amp; anggaran">
             🍽️ Hari Ini Makan Apa?
           </button>
-          <button type="button" class="btn btn-glass" id="resetSampleBtn" title="Kembalikan contoh data hari ini">
-            Muat Contoh Menu
-          </button>
-        </div>
-
-        <div class="hero-food-strip" aria-label="Contoh menu sehat Green Plate">
-          <figure class="hero-food-item">
-            <img src="assets/portion/rice.jpg" alt="Nasi" loading="lazy" />
-            <figcaption>Karbo</figcaption>
-          </figure>
-          <figure class="hero-food-item">
-            <img src="assets/portion/ayam.jpg" alt="Ayam" loading="lazy" />
-            <figcaption>Protein</figcaption>
-          </figure>
-          <figure class="hero-food-item">
-            <img src="assets/portion/tempe.jpg" alt="Tempe" loading="lazy" />
-            <figcaption>Nabati</figcaption>
-          </figure>
-          <figure class="hero-food-item">
-            <img src="assets/portion/sayur.jpg" alt="Sayur" loading="lazy" />
-            <figcaption>Sayur</figcaption>
-          </figure>
-          <figure class="hero-food-item">
-            <img src="assets/portion/gado-gado.jpg" alt="Gado-gado" loading="lazy" />
-            <figcaption>Menu</figcaption>
-          </figure>
-          <figure class="hero-food-item">
-            <img src="assets/portion/pisang.jpg" alt="Pisang" loading="lazy" />
-            <figcaption>Buah</figcaption>
-          </figure>
         </div>
       </div>
 
@@ -271,18 +240,6 @@
       </div>
     </section>
 
-    <!-- Weekly Insight -->
-    <section class="weekly-card" aria-label="Ringkasan 7 hari terakhir">
-      <div class="section-heading">
-        <div>
-          <h2>Ringkasan 7 Hari Terakhir</h2>
-          <p>Lihat konsistensi asupan kalorimu dan hari berturut-turut mencatat.</p>
-        </div>
-        <span class="weekly-streak" id="weeklyStreakLabel">0 hari beruntun</span>
-      </div>
-      <div class="weekly-bars" id="weeklyBars"></div>
-      <p class="weekly-avg" id="weeklyAvgLabel">Belum ada catatan dalam 7 hari terakhir.</p>
-    </section>
     </div>
 
     <!-- View 2: Resep Masak Sendiri -->
@@ -478,23 +435,6 @@
               class="input"
               placeholder="Cari menu (misal: gado-gado, ayam, oatmeal, salad)..."
             />
-            <div class="portion-control">
-              <label for="portionMultiplier">Porsi:</label>
-              <select id="portionMultiplier" class="input select-sm">
-                <option value="0.5">0.5x</option>
-                <option value="1" selected>1x (Standar)</option>
-                <option value="1.5">1.5x</option>
-                <option value="2">2x</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="filter-chips" id="presetFilterChips">
-            <button type="button" class="filter-chip active" data-filter="semua">Semua</button>
-            <button type="button" class="filter-chip" data-filter="sarapan">Sarapan</button>
-            <button type="button" class="filter-chip" data-filter="utama">Menu Utama</button>
-            <button type="button" class="filter-chip" data-filter="nabati">Nabati / Sayur</button>
-            <button type="button" class="filter-chip" data-filter="camilan">Buah &amp; Camilan</button>
           </div>
 
           <div class="preset-list" id="presetFoodList">

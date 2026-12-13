@@ -1091,7 +1091,6 @@ const state = {
   activeView: "tracker",
   currentDate: getLocalDateKey(new Date()),
   selectedMealCategory: "sarapan",
-  activeFilter: "semua",
   searchQuery: "",
   recipeFilter: "semua",
   recipeSearch: "",
@@ -2088,73 +2087,6 @@ function computeTargetsFromProfile(profile) {
   return { calories, carbs, protein, fat, fiber };
 }
 
-function renderWeeklyInsight() {
-  const today = getLocalDateKey(new Date());
-  const bars = [];
-  for (let i = 6; i >= 0; i -= 1) {
-    const dateKey = shiftDateKey(today, -i);
-    const dayData = state.logs[dateKey] || createEmptyDay();
-    const totals = computeDayTotals(dayData);
-    bars.push({ dateKey, calories: totals.calories, items: totals.itemsCount });
-  }
-
-  let streak = 0;
-  for (let i = 0; i < 60; i += 1) {
-    const dateKey = shiftDateKey(today, -i);
-    const dayData = state.logs[dateKey];
-    if (dayData && computeDayTotals(dayData).itemsCount > 0) streak += 1;
-    else break;
-  }
-
-  els.weeklyStreakLabel.textContent = `${streak} hari beruntun`;
-  els.weeklyBars.innerHTML = "";
-
-  const maxCal = Math.max(state.targets.calories, ...bars.map((b) => b.calories), 1);
-  for (const b of bars) {
-    const col = document.createElement("div");
-    col.className = "weekly-bar-col";
-
-    const bar = document.createElement("div");
-    bar.className = "weekly-bar";
-    if (b.calories > state.targets.calories) bar.classList.add("over");
-    bar.style.height = `${Math.max(2, Math.round((b.calories / maxCal) * 100))}%`;
-    bar.title = `${formatReadableDate(b.dateKey)}: ${b.calories.toLocaleString("id-ID")} kkal`;
-
-    const label = document.createElement("span");
-    label.className = "weekly-bar-label";
-    label.textContent = b.dateKey.slice(8, 10);
-
-    col.append(bar, label);
-    els.weeklyBars.appendChild(col);
-  }
-
-  if (els.weeklyAvgLabel) {
-    const tracked = bars.filter((b) => b.items > 0);
-    if (!tracked.length) {
-      els.weeklyAvgLabel.textContent = "Belum ada catatan dalam 7 hari terakhir.";
-      els.weeklyAvgLabel.className = "weekly-avg";
-    } else {
-      const avg = Math.round(tracked.reduce((sum, b) => sum + b.calories, 0) / tracked.length);
-      const target = state.targets.calories;
-      const diff = avg - target;
-      const tolerance = Math.max(150, target * 0.1);
-      let status = "sesuai target";
-      let cls = "weekly-avg is-ok";
-      if (diff < -tolerance) {
-        status = "di bawah target";
-        cls = "weekly-avg is-low";
-      } else if (diff > tolerance) {
-        status = "di atas target";
-        cls = "weekly-avg is-high";
-      }
-      els.weeklyAvgLabel.textContent =
-        `Rata-rata ${tracked.length} hari: ${avg.toLocaleString("id-ID")} kkal/hari - ${status}` +
-        ` (target ${target.toLocaleString("id-ID")})`;
-      els.weeklyAvgLabel.className = cls;
-    }
-  }
-}
-
 function openSuggestModal() {
   els.suggestModal.hidden = false;
   renderSuggestions();
@@ -2330,7 +2262,6 @@ const els = {
   closeMealModalBtn: document.getElementById("closeMealModalBtn"),
   quickAddBtn: document.getElementById("quickAddBtn"),
   heroAddMealBtn: document.getElementById("heroAddMealBtn"),
-  resetSampleBtn: document.getElementById("resetSampleBtn"),
   clearDayBtn: document.getElementById("clearDayBtn"),
   mealCategoryPills: document.getElementById("mealCategoryPills"),
   tabPresetBtn: document.getElementById("tabPresetBtn"),
@@ -2338,8 +2269,6 @@ const els = {
   presetTabPanel: document.getElementById("presetTabPanel"),
   customFoodForm: document.getElementById("customFoodForm"),
   foodSearchInput: document.getElementById("foodSearchInput"),
-  portionMultiplier: document.getElementById("portionMultiplier"),
-  presetFilterChips: document.getElementById("presetFilterChips"),
   presetFoodList: document.getElementById("presetFoodList"),
   customName: document.getElementById("customName"),
   customPortion: document.getElementById("customPortion"),
@@ -2428,9 +2357,6 @@ const els = {
   shareIsQuick: document.getElementById("shareIsQuick"),
   shareIsPlant: document.getElementById("shareIsPlant"),
   budgetRemainingValue: document.getElementById("budgetRemainingValue"),
-  weeklyBars: document.getElementById("weeklyBars"),
-  weeklyStreakLabel: document.getElementById("weeklyStreakLabel"),
-  weeklyAvgLabel: document.getElementById("weeklyAvgLabel"),
   quickLogInput: document.getElementById("quickLogInput"),
   quickLogBtn: document.getElementById("quickLogBtn"),
   micBtn: document.getElementById("micBtn"),
@@ -2535,7 +2461,6 @@ function renderApp() {
 
   renderWaterTracker(dayData.water || 0);
   renderMealCards(dayData);
-  renderWeeklyInsight();
 }
 
 function renderMacroBar(currentEl, targetEl, barEl, currentVal, targetVal) {
@@ -2689,12 +2614,10 @@ function renderMealCards(dayData) {
 
 function renderPresetFoods() {
   const query = state.searchQuery.trim().toLowerCase();
-  const multiplier = Number(els.portionMultiplier.value) || 1;
+  const multiplier = 1;
 
   const filtered = FOOD_DATABASE.filter((item) => {
-    const matchesFilter = state.activeFilter === "semua" || item.category === state.activeFilter;
-    const matchesSearch = !query || item.name.toLowerCase().includes(query);
-    return matchesFilter && matchesSearch;
+    return !query || item.name.toLowerCase().includes(query);
   });
 
   els.presetFoodList.innerHTML = "";
@@ -3601,18 +3524,6 @@ function initEvents() {
     renderPresetFoods();
   });
 
-  els.portionMultiplier.addEventListener("change", renderPresetFoods);
-
-  els.presetFilterChips.addEventListener("click", (e) => {
-    const chip = e.target.closest(".filter-chip");
-    if (!chip) return;
-    state.activeFilter = chip.dataset.filter;
-    els.presetFilterChips.querySelectorAll(".filter-chip").forEach((c) => {
-      c.classList.toggle("active", c === chip);
-    });
-    renderPresetFoods();
-  });
-
   els.customFoodForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = els.customName.value.trim();
@@ -3699,13 +3610,6 @@ function initEvents() {
     els.targetProteinInput.value = DEFAULT_TARGETS.protein;
     els.targetFatInput.value = DEFAULT_TARGETS.fat;
     els.targetFiberInput.value = DEFAULT_TARGETS.fiber;
-  });
-
-  els.resetSampleBtn.addEventListener("click", () => {
-    state.logs[state.currentDate] = createSampleDayData();
-    saveLogs();
-    renderApp();
-    showToast("Contoh menu sehat hari ini dimuat.");
   });
 
   els.clearDayBtn.addEventListener("click", () => {
