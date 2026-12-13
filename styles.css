@@ -2159,3 +2159,32 @@ select {
     flex-direction: column;
   }
 }
+
+.mic-btn {
+  white-space: nowrap;
+}
+
+.mic-btn svg {
+  display: block;
+}
+
+.mic-btn.is-recording {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+.mic-btn.is-recording svg {
+  stroke: #ffffff;
+}
+
+@keyframes mic-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(220, 38, 38, 0);
+  }
+}

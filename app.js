@@ -1326,6 +1326,8 @@ const UNIT_FACTORS = {
   gelas: 1,
   bungkus: 1,
   lembar: 1,
+  biji: 1,
+  iris: 1,
   sdm: 0.15,
   sendok: 0.15,
   ons: 1,
@@ -1512,11 +1514,74 @@ function formatQuickQty(qty) {
   return String(qty).replace(".", ",");
 }
 
+const SPOKEN_NUMBERS = {
+  setengah: "0,5",
+  separuh: "0,5",
+  seperempat: "0,25",
+  satu: "1",
+  dua: "2",
+  tiga: "3",
+  empat: "4",
+  lima: "5",
+  enam: "6",
+  tujuh: "7",
+  delapan: "8",
+  sembilan: "9",
+  sepuluh: "10"
+};
+
+function normalizeSpokenNumbers(s) {
+  let out = s.replace(
+    /\bse(centong|piring|mangkok|butir|potong|gelas|bungkus|lembar|porsi|biji|iris)\b/g,
+    "1 $1"
+  );
+  return out.replace(
+    /\b(setengah|separuh|seperempat|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh)\b/g,
+    (m) => SPOKEN_NUMBERS[m] || m
+  );
+}
+
+function findQuickFoodAt(s, pos) {
+  let best = null;
+  for (const food of QUICK_FOODS) {
+    for (const alias of food.aliases) {
+      if (s.startsWith(alias, pos) && (!best || alias.length > best.alias.length)) {
+        best = { food, alias };
+      }
+    }
+  }
+  return best;
+}
+
+function segmentFoodPhrases(s) {
+  const segments = [];
+  let i = 0;
+  let pending = "";
+  let current = null;
+  while (i < s.length) {
+    const match = findQuickFoodAt(s, i);
+    if (match) {
+      if (current) segments.push(current);
+      current = { food: match.food, text: match.alias };
+      i += match.alias.length;
+    } else {
+      if (current) current.text += s[i];
+      else pending += s[i];
+      i += 1;
+    }
+  }
+  if (current) segments.push(current);
+  if (segments.length && pending.trim()) {
+    segments[0].text = `${pending} ${segments[0].text}`;
+  }
+  return segments;
+}
+
 function parseQuickLog(text) {
   let s = String(text || "")
     .toLowerCase()
-    .replace(/[.;]/g, ",")
-    .trim();
+    .replace(/[.;]/g, ",");
+  s = normalizeSpokenNumbers(s).trim();
   let mealId = state.selectedMealCategory || "sarapan";
 
   const mealRules = [
@@ -1532,30 +1597,29 @@ function parseQuickLog(text) {
       break;
     }
   }
-  s = s.replace(/\b(makan|menu)\b/g, " ");
+  s = s.replace(/\b(makan|menu)\b/g, " ").trim();
 
-  const parts = s
-    .split(/,|\bdan\b|\+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-
+  const segments = segmentFoodPhrases(s);
   const items = [];
   const unmatched = [];
-  for (const part of parts) {
-    const item = parseQuickItem(part);
-    if (item) items.push(item);
-    else unmatched.push(part);
+  if (!segments.length) {
+    if (s) unmatched.push(s);
+  } else {
+    for (const seg of segments) {
+      const item = parseQuickItem(seg.text, seg.food);
+      if (item) items.push(item);
+    }
   }
   return { mealId, items, unmatched };
 }
 
-function parseQuickItem(part) {
+function parseQuickItem(part, foodOverride) {
   if (!part) return null;
-  const food = QUICK_FOODS.find((f) => f.aliases.some((a) => part.includes(a)));
+  const food = foodOverride || QUICK_FOODS.find((f) => f.aliases.some((a) => part.includes(a)));
   if (!food) return null;
 
   const unitPattern =
-    "(centong|butir|potong|buah|porsi|piring|mangkok|gelas|bungkus|lembar|sdm|sendok|ons|kilogram|kg|gram|gr|g)";
+    "(centong|butir|potong|buah|porsi|piring|mangkok|gelas|bungkus|lembar|biji|iris|sdm|sendok|ons|kilogram|kg|gram|gr|g)";
   const m = part.match(new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*${unitPattern}?`));
 
   let qty = 1;
@@ -1610,6 +1674,98 @@ function applyQuickLog() {
   if (result.unmatched.length) msg += ` - belum dikenali: ${result.unmatched.join(", ")}`;
   showToast(msg);
   renderRecentItems();
+}
+
+const SpeechRecognitionCtor =
+  typeof window !== "undefined"
+    ? window.SpeechRecognition || window.webkitSpeechRecognition
+    : null;
+let speechRecognition = null;
+let speechActive = false;
+let speechBaseText = "";
+
+function initSpeech() {
+  if (!els.micBtn) return;
+  if (!SpeechRecognitionCtor) {
+    els.micBtn.addEventListener("click", () => {
+      showToast("Browser ini belum mendukung input suara. Coba Chrome atau Edge.");
+    });
+    return;
+  }
+  els.micBtn.addEventListener("click", toggleSpeech);
+}
+
+function toggleSpeech() {
+  if (speechActive) stopSpeech();
+  else startSpeech();
+}
+
+function startSpeech() {
+  if (!SpeechRecognitionCtor || !els.quickLogInput) return;
+  const rec = new SpeechRecognitionCtor();
+  rec.lang = "id-ID";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  speechBaseText = els.quickLogInput.value.trim();
+
+  rec.onstart = () => {
+    speechActive = true;
+    setMicState(true);
+  };
+  rec.onresult = (event) => {
+    let transcript = "";
+    for (let i = 0; i < event.results.length; i += 1) {
+      transcript += event.results[i][0].transcript;
+      if (event.results[i].isFinal) transcript += " ";
+    }
+    transcript = transcript.trim();
+    els.quickLogInput.value = (speechBaseText ? speechBaseText + " " : "") + transcript;
+  };
+  rec.onerror = (event) => {
+    speechActive = false;
+    setMicState(false);
+    if (event.error === "no-speech") {
+      showToast("Tidak ada suara terdeteksi. Coba lagi.");
+    } else if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      showToast("Izin mikrofon ditolak. Aktifkan mikrofon untuk situs ini.");
+    } else if (event.error !== "aborted") {
+      showToast("Gagal mendengar suara. Coba lagi.");
+    }
+  };
+  rec.onend = () => {
+    speechActive = false;
+    setMicState(false);
+  };
+
+  speechRecognition = rec;
+  try {
+    rec.start();
+  } catch (err) {
+    speechActive = false;
+    setMicState(false);
+  }
+}
+
+function stopSpeech() {
+  if (speechRecognition) {
+    try {
+      speechRecognition.stop();
+    } catch (err) {
+      /* ignore */
+    }
+  }
+}
+
+function setMicState(active) {
+  if (!els.micBtn) return;
+  els.micBtn.classList.toggle("is-recording", active);
+  if (els.micLabel) els.micLabel.textContent = active ? "Stop" : "Suara";
+  els.micBtn.setAttribute("aria-pressed", String(active));
+  els.micBtn.setAttribute(
+    "aria-label",
+    active ? "Hentikan rekaman suara" : "Rekam input lewat suara"
+  );
 }
 
 function getFrequentItems(limit = 8) {
@@ -2277,6 +2433,8 @@ const els = {
   weeklyAvgLabel: document.getElementById("weeklyAvgLabel"),
   quickLogInput: document.getElementById("quickLogInput"),
   quickLogBtn: document.getElementById("quickLogBtn"),
+  micBtn: document.getElementById("micBtn"),
+  micLabel: document.getElementById("micLabel"),
   recentBlock: document.getElementById("recentBlock"),
   recentChips: document.getElementById("recentChips"),
   suggestMenuBtn: document.getElementById("suggestMenuBtn"),
@@ -3255,6 +3413,7 @@ function openMealModal(categoryId = "sarapan") {
 }
 
 function closeMealModal() {
+  stopSpeech();
   els.mealModal.hidden = true;
 }
 
@@ -3415,6 +3574,7 @@ function initEvents() {
       }
     });
   }
+  initSpeech();
 
   els.mealModal.addEventListener("click", (e) => {
     if (e.target === els.mealModal) closeMealModal();
