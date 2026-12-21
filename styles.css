@@ -2486,3 +2486,36 @@ body {
     min-height: 110px;
   }
 }
+
+/* ===== Garis tepi tombol agar jelas bisa diklik ===== */
+.btn {
+  border-color: rgba(47, 143, 91, 0.55);
+}
+
+.btn:hover {
+  border-color: var(--green-primary);
+}
+
+.btn-primary {
+  border-color: #1f6b42;
+}
+
+.btn-primary:hover {
+  border-color: #17512f;
+}
+
+.btn-outline {
+  border-color: rgba(47, 143, 91, 0.55);
+}
+
+.btn-soft {
+  border-color: rgba(47, 143, 91, 0.4);
+}
+
+.btn-glass {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.icon-btn {
+  border-color: rgba(47, 143, 91, 0.45);
+}
