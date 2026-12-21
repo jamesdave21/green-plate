@@ -2440,7 +2440,6 @@ const els = {
   shareTitle: document.getElementById("shareTitle"),
   shareMealType: document.getElementById("shareMealType"),
   shareSummary: document.getElementById("shareSummary"),
-  shareDuration: document.getElementById("shareDuration"),
   sharePortion: document.getElementById("sharePortion"),
   shareDifficulty: document.getElementById("shareDifficulty"),
   shareCalories: document.getElementById("shareCalories"),
@@ -2880,15 +2879,17 @@ function renderRecipes() {
       tagRow.appendChild(authorPill);
     }
 
-    const durPill = document.createElement("span");
-    durPill.className = "meta-pill";
-    durPill.textContent = `⏱ ${recipe.duration}`;
+    if (recipe.duration) {
+      const durPill = document.createElement("span");
+      durPill.className = "meta-pill";
+      durPill.textContent = `⏱ ${recipe.duration}`;
+      tagRow.appendChild(durPill);
+    }
 
     const diffPill = document.createElement("span");
     diffPill.className = "meta-pill neutral";
     diffPill.textContent = recipe.difficulty;
-
-    tagRow.append(durPill, diffPill);
+    tagRow.appendChild(diffPill);
 
     if (recipe.tags.includes("nabati")) {
       const greenPill = document.createElement("span");
@@ -3063,7 +3064,10 @@ function createRecipePortionSection(recipe) {
 
 function openRecipeModal(recipe) {
   els.recipeModalTitle.textContent = recipe.name;
-  els.recipeModalMeta.textContent = `${recipe.portion} • ⏱ ${recipe.duration} • Tingkat: ${recipe.difficulty}`;
+  const metaParts = [recipe.portion];
+  if (recipe.duration) metaParts.push(`⏱ ${recipe.duration}`);
+  metaParts.push(`Tingkat: ${recipe.difficulty}`);
+  els.recipeModalMeta.textContent = metaParts.join(" • ");
   els.recipeModalBody.innerHTML = "";
 
   const heroPhoto = findPortionPhoto(recipe.name);
@@ -3962,7 +3966,6 @@ function initEvents() {
       summary: els.shareSummary.value.trim(),
       tags,
       defaultMeal: mealType === "utama" ? "siang" : mealType,
-      duration: els.shareDuration.value.trim() || "15 mnt",
       difficulty: els.shareDifficulty.value,
       portion: els.sharePortion.value.trim() || "1 porsi",
       calories: Math.max(10, Math.round(Number(els.shareCalories.value) || 0)),
@@ -3986,7 +3989,6 @@ function initEvents() {
     saveCommunityRecipes();
     if (Cloud.enabled) Cloud.upsertRecipe(newRecipe);
     els.shareRecipeForm.reset();
-    els.shareDuration.value = "15 mnt";
     els.sharePortion.value = "1 piring";
     els.shareCarbs.value = "30";
     els.shareProtein.value = "18";
