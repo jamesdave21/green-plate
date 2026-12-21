@@ -22,7 +22,7 @@ Solusi kami: satu halaman web yang bisa mencatat makan dengan bahasa sehari-hari
 
 (arahkan ke fitur yang sedang didemokan)
 
-- **Input cepat bahasa sehari-hari.** Di kolom utama, ketik misalnya: *'siang nasi 3 centong, telur dadar, orek tempe'*. Aplikasi memecah kalimat itu, mengenali angka kata seperti 'tiga', satuan rumahan seperti centong dan piring, lalu langsung menghitung kalori, protein, lemak, serat, dan estimasi harga.
+- **Input cepat bahasa sehari-hari.** Di kolom utama, ketik misalnya: *'siang nasi 3 centong, telur dadar, orek tempe'*. Aplikasi memecah kalimat itu, mengenali angka kata seperti 'tiga', satuan rumahan seperti centong dan piring, lalu langsung menghitung kalori, protein, lemak, serat, dan estimasi harga. Harga juga bisa ditulis sekalian — misalnya *'telur dadar 8rb'* atau *'nasi 3 centong 7500'* — dan kalau tidak ditulis, aplikasi memakai harga dasar per jenis makanan.
 - **Input suara.** Tinggal tekan tombol mikrofon, ngomong dalam bahasa Indonesia, kalimatnya otomatis terisi dan diproses. Cocok buat yang malas ngetik.
 - **Menu yang sering dicatat.** Makanan yang paling sering kamu catat muncul sebagai chip, tinggal klik sekali untuk menambah lagi.
 - **Target otomatis.** Dari profil berupa berat, tinggi, dan umur, aplikasi menghitung kebutuhan kalori harian (rumus Mifflin-St Jeor). Ada juga budget harian — default-nya Rp35.000 — dan setiap makanan ditampilkan estimasi harganya.

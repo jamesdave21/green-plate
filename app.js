@@ -1514,6 +1514,33 @@ const QUICK_FOODS = [
   }
 ];
 
+const QUICK_BASE_PRICES = {
+  "Nasi goreng": 15000,
+  "Nasi merah": 3000,
+  "Nasi putih": 2500,
+  "Mie goreng": 8000,
+  "Bubur ayam": 10000,
+  "Gado-gado": 12000,
+  "Orek tempe": 5000,
+  "Tempe": 1500,
+  "Tahu": 1500,
+  "Telur dadar": 5000,
+  "Telur rebus": 3000,
+  "Ayam": 8000,
+  "Ikan": 8000,
+  "Sayur": 5000,
+  "Bakso": 12000,
+  "Susu": 5000,
+  "Kopi": 5000,
+  "Teh": 3000,
+  "Air putih": 1000,
+  "Pisang": 2000,
+  "Apel": 4000,
+  "Jeruk": 2500,
+  "Roti": 2000,
+  "Oatmeal": 8000
+};
+
 function formatQuickQty(qty) {
   if (Number.isInteger(qty)) return String(qty);
   return String(qty).replace(".", ",");
@@ -1618,14 +1645,45 @@ function parseQuickLog(text) {
   return { mealId, items, unmatched };
 }
 
+function parsePriceFromText(text) {
+  const unitPattern =
+    "centong|butir|potong|buah|porsi|piring|mangkok|gelas|bungkus|lembar|biji|iris|sdm|sendok|ons|kilogram|kg|gram|gr|g";
+  const unitAfter = new RegExp(`^\\s*(${unitPattern})\\b`);
+  const re = /(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)\s*(rb|ribu|k)?\b/g;
+  let m;
+  let price = null;
+  let cleaned = text;
+  while ((m = re.exec(text))) {
+    const raw = m[1];
+    const suffix = m[2];
+    const after = text.slice(re.lastIndex);
+    if (!suffix && unitAfter.test(after)) continue;
+    let num;
+    if (suffix) {
+      num = Number(raw.replace(",", ".")) * 1000;
+    } else {
+      num = Number(raw.replace(/[.,]/g, ""));
+    }
+    if (!Number.isFinite(num)) continue;
+    if (!suffix && num < 500) continue;
+    price = Math.round(num);
+    cleaned = (text.slice(0, m.index) + " " + after).trim();
+    break;
+  }
+  return { price, cleaned };
+}
+
 function parseQuickItem(part, foodOverride) {
   if (!part) return null;
   const food = foodOverride || QUICK_FOODS.find((f) => f.aliases.some((a) => part.includes(a)));
   if (!food) return null;
 
+  const parsedPrice = parsePriceFromText(part);
+  const qtyText = parsedPrice.cleaned;
+
   const unitPattern =
     "(centong|butir|potong|buah|porsi|piring|mangkok|gelas|bungkus|lembar|biji|iris|sdm|sendok|ons|kilogram|kg|gram|gr|g)";
-  const m = part.match(new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*${unitPattern}?`));
+  const m = qtyText.match(new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*${unitPattern}?`));
 
   let qty = 1;
   let unit = null;
@@ -1636,6 +1694,7 @@ function parseQuickItem(part, foodOverride) {
 
   const factor = unit ? (unit === food.unit ? 1 : UNIT_FACTORS[unit] ?? 1) : 1;
   const mult = qty * factor;
+  const basePrice = QUICK_BASE_PRICES[food.name] ?? estimatePrice(food.per.calories);
 
   return {
     uid: cryptoId(),
@@ -1647,7 +1706,7 @@ function parseQuickItem(part, foodOverride) {
     fat: roundNum(food.per.fat * mult),
     fiber: roundNum(food.per.fiber * mult),
     isGreen: !!food.isGreen,
-    price: estimatePrice(Math.round(food.per.calories * mult))
+    price: parsedPrice.price != null ? parsedPrice.price : Math.round(basePrice * mult)
   };
 }
 
@@ -2314,6 +2373,7 @@ const els = {
   customProtein: document.getElementById("customProtein"),
   customFat: document.getElementById("customFat"),
   customFiber: document.getElementById("customFiber"),
+  customPrice: document.getElementById("customPrice"),
   customIsGreen: document.getElementById("customIsGreen"),
   targetModal: document.getElementById("targetModal"),
   openTargetsBtn: document.getElementById("openTargetsBtn"),
@@ -3568,15 +3628,19 @@ function initEvents() {
     const name = els.customName.value.trim();
     if (!name) return;
 
+    const calories = Math.round(Number(els.customCalories.value) || 0);
+    const priceInput = Number(els.customPrice.value);
+
     const item = {
       uid: cryptoId(),
       name,
       portion: els.customPortion.value.trim() || "1 porsi",
-      calories: Math.round(Number(els.customCalories.value) || 0),
+      calories,
       carbs: roundNum(Number(els.customCarbs.value) || 0),
       protein: roundNum(Number(els.customProtein.value) || 0),
       fat: roundNum(Number(els.customFat.value) || 0),
       fiber: roundNum(Number(els.customFiber.value) || 0),
+      price: priceInput > 0 ? Math.round(priceInput) : estimatePrice(calories),
       isGreen: els.customIsGreen.checked
     };
 
