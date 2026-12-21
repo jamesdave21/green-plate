@@ -1107,6 +1107,8 @@ const state = {
   _suggestPlan: []
 };
 
+let cloudReady = false;
+
 function getScopedStorageKey(baseKey) {
   return state.currentUser ? `${baseKey}::${state.currentUser.id}` : baseKey;
 }
@@ -1203,6 +1205,7 @@ function loadLogs() {
 
 function saveLogs() {
   localStorage.setItem(getScopedStorageKey(STORAGE_KEYS.LOGS), JSON.stringify(state.logs));
+  if (cloudReady && Cloud.enabled) Cloud.schedulePush({ logs: state.logs });
 }
 
 function loadTargets() {
@@ -1216,6 +1219,7 @@ function loadTargets() {
 
 function saveTargets() {
   localStorage.setItem(getScopedStorageKey(STORAGE_KEYS.TARGETS), JSON.stringify(state.targets));
+  if (cloudReady && Cloud.enabled) Cloud.schedulePush({ targets: state.targets });
 }
 
 function loadProfile() {
@@ -1229,6 +1233,7 @@ function loadProfile() {
 
 function saveProfile() {
   localStorage.setItem(getScopedStorageKey(STORAGE_KEYS.PROFILE), JSON.stringify(state.profile));
+  if (cloudReady && Cloud.enabled) Cloud.schedulePush({ profile: state.profile });
 }
 
 function loadBudget() {
@@ -1242,6 +1247,7 @@ function loadBudget() {
 
 function saveBudget() {
   localStorage.setItem(getScopedStorageKey(STORAGE_KEYS.BUDGET), JSON.stringify(state.budget));
+  if (cloudReady && Cloud.enabled) Cloud.schedulePush({ budget: state.budget });
 }
 
 function formatRupiah(value) {
@@ -1927,6 +1933,37 @@ function reloadUserWorkspace() {
   renderApp();
   renderAccountUI();
   renderRecipes();
+}
+
+function mergeCloudRecipes(remote) {
+  const byId = new Map();
+  SEEDED_COMMUNITY_RECIPES.forEach((recipe) => byId.set(recipe.id, recipe));
+  state.communityRecipes.forEach((recipe) => byId.set(recipe.id, recipe));
+  remote.forEach((recipe) => {
+    if (recipe && recipe.id) byId.set(recipe.id, recipe);
+  });
+  state.communityRecipes = Array.from(byId.values()).sort(
+    (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+  );
+  localStorage.setItem(STORAGE_KEYS.COMMUNITY_RECIPES, JSON.stringify(state.communityRecipes));
+}
+
+async function syncFromCloud() {
+  if (!Cloud.enabled || !state.currentUser) return;
+  const row = await Cloud.pullState();
+  if (row) {
+    state.logs = row.logs || {};
+    state.targets = { ...DEFAULT_TARGETS, ...(row.targets || {}) };
+    state.profile = { ...DEFAULT_PROFILE, ...(row.profile || {}) };
+    state.budget = Number(row.budget) || DEFAULT_BUDGET;
+    localStorage.setItem(getScopedStorageKey(STORAGE_KEYS.LOGS), JSON.stringify(state.logs));
+    localStorage.setItem(getScopedStorageKey(STORAGE_KEYS.TARGETS), JSON.stringify(state.targets));
+    localStorage.setItem(getScopedStorageKey(STORAGE_KEYS.PROFILE), JSON.stringify(state.profile));
+    localStorage.setItem(getScopedStorageKey(STORAGE_KEYS.BUDGET), JSON.stringify(state.budget));
+  }
+  const recipes = await Cloud.listRecipes();
+  if (recipes) mergeCloudRecipes(recipes);
+  cloudReady = true;
 }
 
 function createEmptyDay() {
@@ -2897,6 +2934,7 @@ function toggleLikeRecipe(recipeId) {
   }
 
   saveCommunityRecipes();
+  if (Cloud.enabled) Cloud.upsertRecipe(target);
   renderRecipes();
 }
 
@@ -2906,6 +2944,7 @@ function deleteCommunityRecipe(recipeId) {
     (r) => !(r.id === recipeId && r.authorId === state.currentUser.id)
   );
   saveCommunityRecipes();
+  if (Cloud.enabled) Cloud.deleteRecipe(recipeId);
   renderRecipes();
   showToast("Resep komunitasmu dihapus.");
 }
@@ -3673,7 +3712,7 @@ function initEvents() {
   els.tabLoginBtn.addEventListener("click", () => switchAuthTab("login"));
   els.tabRegisterBtn.addEventListener("click", () => switchAuthTab("register"));
 
-  els.registerForm.addEventListener("submit", (e) => {
+  els.registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = els.regName.value.trim();
     const username = els.regUsername.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
@@ -3682,6 +3721,33 @@ function initEvents() {
 
     if (!name || username.length < 3) {
       showAuthError("Nama wajib diisi dan username minimal 3 huruf/angka (tanpa spasi).");
+      return;
+    }
+
+    if (Cloud.enabled) {
+      const res = await Cloud.signUp({ name, username, email, password });
+      if (res.error) {
+        showAuthError(res.error);
+        return;
+      }
+      if (res.needsConfirm) {
+        showAuthError("Akun dibuat. Cek email untuk konfirmasi, lalu masuk.");
+        return;
+      }
+
+      state.currentUser = res.user;
+      saveCurrentSession(res.user);
+      cloudReady = true;
+
+      const pending = state.pendingActionAfterAuth;
+      els.registerForm.reset();
+      closeAuthModal();
+      reloadUserWorkspace();
+      showToast(`Selamat datang di Green Plate, ${name}!`);
+
+      if (pending === "openShareRecipe") {
+        openShareRecipeModal();
+      }
       return;
     }
 
@@ -3718,10 +3784,40 @@ function initEvents() {
     }
   });
 
-  els.loginForm.addEventListener("submit", (e) => {
+  els.loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const identifier = els.loginIdentifier.value.trim().toLowerCase().replace(/^@/, "");
-    const passwordHash = encodeSimplePassword(els.loginPassword.value);
+    const password = els.loginPassword.value;
+
+    if (Cloud.enabled) {
+      if (!identifier.includes("@")) {
+        showAuthError("Masuk memakai email (contoh: nama@email.com).");
+        return;
+      }
+
+      const res = await Cloud.signIn(identifier, password);
+      if (res.error) {
+        showAuthError(res.error);
+        return;
+      }
+
+      state.currentUser = res.user;
+      saveCurrentSession(res.user);
+      await syncFromCloud();
+
+      const pending = state.pendingActionAfterAuth;
+      els.loginForm.reset();
+      closeAuthModal();
+      reloadUserWorkspace();
+      showToast(`Berhasil masuk sebagai @${res.user.username}`);
+
+      if (pending === "openShareRecipe") {
+        openShareRecipeModal();
+      }
+      return;
+    }
+
+    const passwordHash = encodeSimplePassword(password);
 
     const found = state.accounts.find(
       (a) => (a.email === identifier || a.username === identifier) && a.passwordHash === passwordHash
@@ -3749,6 +3845,8 @@ function initEvents() {
 
   els.logoutBtn.addEventListener("click", () => {
     state.currentUser = null;
+    cloudReady = false;
+    if (Cloud.enabled) Cloud.signOut();
     saveCurrentSession(null);
     closeAuthModal();
     reloadUserWorkspace();
@@ -3822,6 +3920,7 @@ function initEvents() {
 
     state.communityRecipes.unshift(newRecipe);
     saveCommunityRecipes();
+    if (Cloud.enabled) Cloud.upsertRecipe(newRecipe);
     els.shareRecipeForm.reset();
     els.shareDuration.value = "15 mnt";
     els.sharePortion.value = "1 piring";
@@ -3865,3 +3964,19 @@ renderRecipes();
 renderPlaces();
 renderEverydayFoods();
 renderQuickSnacks();
+
+/* Supabase (opsional, aktif kalau supabase-config.js diisi) */
+async function bootCloud() {
+  if (typeof Cloud === "undefined" || !Cloud.enabled) return;
+  const user = await Cloud.getSessionUser();
+  if (!user) return;
+  state.currentUser = user;
+  saveCurrentSession(user);
+  await syncFromCloud();
+  reloadUserWorkspace();
+}
+
+if (typeof Cloud !== "undefined" && Cloud.enabled) {
+  if (els.loginIdentifier) els.loginIdentifier.placeholder = "contoh: budi@email.com";
+  bootCloud();
+}
